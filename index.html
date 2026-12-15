@@ -91,6 +91,18 @@ body.touchmode #tl{left:calc(12px + env(safe-area-inset-left))}
 .opts{margin-top:8px}
 button.mini{font-size:12px;padding:6px 12px;letter-spacing:1px;border-width:1px;background:rgba(255,255,255,.08);margin:4px}
 @media (max-height:520px){.panel{padding:5px 9px}#tl{width:200px}.row{font-size:11px}#score{font-size:22px}.lbl{font-size:9px}.bar{height:10px;margin:2px 0 4px}#banner .big{font-size:36px;letter-spacing:3px}#banner .sub{font-size:13px}#bossbar{width:300px}.card{padding:10px 18px;max-width:94vw}.card h1{font-size:30px}.card h1 small{font-size:12px;letter-spacing:3px}.card p{display:none}.card table{font-size:12px;margin:6px auto;border-spacing:10px 2px}button{font-size:17px;padding:8px 24px}.small{font-size:11px;margin-top:5px}button.mini{font-size:11px;padding:5px 10px}}
+#sammark{position:absolute;left:0;top:0;display:none;text-align:center;font-weight:800;color:#2bf3ff;text-shadow:0 0 8px #2bf3ff,0 0 2px #000;pointer-events:none;white-space:nowrap;font-size:13px;letter-spacing:2px;z-index:3}
+#samarrow{font-size:22px;line-height:1;display:inline-block}
+#sammark .lbl{animation:sampulse 1s infinite}
+#sammark.reload{color:#ffb040;text-shadow:0 0 8px #ffb040,0 0 2px #000}
+#samdist{font-size:11px;letter-spacing:1px;opacity:.95}
+@keyframes sampulse{50%{opacity:.45}}
+#samlock{position:absolute;left:50%;top:calc(50% - 130px);transform:translateX(-50%);width:110px;text-align:center;display:none;pointer-events:none;color:#2bf3ff;font-weight:800;font-size:12px;letter-spacing:2px;text-shadow:0 0 6px #2bf3ff}
+#samlock svg{width:80px;height:80px;transform:rotate(-90deg)}
+#samlock circle{fill:none;stroke-width:6}
+#samlock .bg{stroke:rgba(43,243,255,.2)}
+#samlock .fg{stroke:#2bf3ff;stroke-dasharray:213.6;stroke-dashoffset:213.6}
+@media (max-height:520px){#samlock{top:calc(50% - 105px)}#samlock svg{width:60px;height:60px}}
 </style>
 </head>
 <body>
@@ -109,6 +121,8 @@ button.mini{font-size:12px;padding:6px 12px;letter-spacing:1px;border-width:1px;
  <div id="cross"><i style="left:16px;top:0;width:2px;height:10px"></i><i style="left:16px;top:24px;width:2px;height:10px"></i><i style="top:16px;left:0;height:2px;width:10px"></i><i style="top:16px;left:24px;height:2px;width:10px"></i><i style="left:15px;top:15px;width:4px;height:4px;border-radius:2px;background:#ff2bd6"></i></div>
  <div id="hitm"><i style="left:19px;top:0;width:2px;height:12px"></i><i style="left:19px;top:28px;width:2px;height:12px"></i><i style="top:19px;left:0;height:2px;width:12px"></i><i style="top:19px;left:28px;height:2px;width:12px"></i></div>
  <div id="reload"><div id="reloadfill"></div></div>
+ <div id="sammark"><div id="samarrow">&#x25B2;</div><div class="lbl">SAM</div><div id="samdist"></div></div>
+ <div id="samlock"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="bg"/><circle cx="40" cy="40" r="34" class="fg" id="samlockfg"/></svg><div class="txt">SAM LOCK</div></div>
  <div id="banner"><div class="big" id="bannerbig"></div><div class="sub" id="bannersub"></div></div>
  <div id="bars"></div><div id="pops"></div>
  <div id="touchui">
@@ -135,6 +149,7 @@ button.mini{font-size:12px;padding:6px 12px;letter-spacing:1px;border-width:1px;
  <tr><td>Main cannon</td><td class="c-kb">Left click / Space</td><td class="pad">RT / R2</td><td class="pad c-touch">FIRE (hold &amp; drag) or quick tap</td></tr>
  <tr><td>Machine gun</td><td class="c-kb">Right click / E</td><td class="pad">LT / L2 or RB / R1</td><td class="pad c-touch">MG (hold &amp; drag)</td></tr>
  <tr><td>Boost (ram stuff!)</td><td class="c-kb">Shift</td><td class="pad">LB / L1 or A / &#x2715;</td><td class="pad c-touch">BOOST (toggle)</td></tr>
+ <tr><td>Anti-air (flyers)</td><td class="c-kb">Drive into the &#x25B2; SAM ring</td><td class="pad">Drive into the &#x25B2; SAM ring</td><td class="pad c-touch">Drive into the &#x25B2; SAM ring</td></tr>
  <tr><td>Recenter camera</td><td class="c-kb">&ndash;</td><td class="pad">Y / &#x25B3;</td><td class="pad c-touch">&#x27F2;</td></tr>
  <tr><td>Pause</td><td class="c-kb">P / Esc</td><td class="pad">Start / Options</td><td class="pad c-touch">&#x275A;&#x275A;</td></tr>
  </table>
@@ -146,7 +161,7 @@ button.mini{font-size:12px;padding:6px 12px;letter-spacing:1px;border-width:1px;
 <div id="pause" class="overlay" style="display:none"><div class="card"><h1>PAUSED</h1><p>Take a breath. The kaiju will wait.</p><button id="resumeBtn">RESUME</button><div class="small">🎮 Start or A to resume</div><div class="opts"><button class="mini" id="qualityBtn2">Graphics</button></div><div class="small">Switching graphics restarts the game.</div></div></div>
 <div id="over" class="overlay" style="display:none"><div class="card"><h1>TANK DESTROYED<small>THE CITY MOURNS</small></h1><table id="stats"></table><button id="restartBtn">REDEPLOY</button><div class="small">🎮 A / Start to redeploy</div></div></div>
 <div id="toast"></div>
-<div class="ver">KAIJU TANK v0.3</div>
+<div class="ver">KAIJU TANK v0.4</div>
 <div id="rotate" class="overlay" style="display:none"><div class="card"><div class="ico">📱</div><h1 style="font-size:28px">Rotate to landscape</h1><p style="display:block">Kaiju Tank plays sideways. Turn your phone.</p></div></div>
 <div id="loading">Loading Three.js&hellip;</div>
 <script type="module">
@@ -723,6 +738,7 @@ let score = 0, saved = 0, lost = 0, kills = 0, wave = 0, bldLost = 0;
 const kaijus = [], shells = [], eShells = [], pickups = [], collapsing = [], pending = [];
 const keys = {}; let mouseL = false, mouseR = false;
 let camYaw = Math.PI * 1.25, camPitch = -.2;
+const PITCH_MIN = -.55, PITCH_MAX = .8; // v0.4: was .32, which could not reach flying kaiju
 const aimPoint = new V3();
 const tank = { pos: new V3(16, 0, 16), heading: Math.PI * 1.25, speed: 0, hp: 200, maxHp: 200, turretYaw: Math.PI * 1.25, pitch: 0, reload: 0, mgCd: 0, lastHit: -99, recoil: 0, dead: false, kv: new V3(), tilt: 0, lastSpeed: 0 };
 function vol(o) { const x = o.x !== undefined ? o.x : o.pos.x, z = o.z !== undefined ? o.z : o.pos.z; return clamp(1 - d2(x, z, tank.pos.x, tank.pos.z) / 170, 0, 1); }
@@ -832,6 +848,7 @@ function explode(p, radius, dmg, src, opt) {
   for (const b of buildings) { if (!b.solid || b.ind) continue; const cx = clamp(p.x, b.box.x0, b.box.x1), cy = clamp(p.y, 0, b.box.y1), cz = clamp(p.z, b.box.z0, b.box.z1); const dd = Math.hypot(cx - p.x, cy - p.y, cz - p.z); if (dd < radius) damageBuilding(b, dmg * 2.2 * (1 - dd / radius * .5), src, _v3.set(cx, cy, cz), opt.quiet); }
   for (const pr of props) if (pr.alive && Math.hypot(pr.x - p.x, pr.y - p.y, pr.z - p.z) < radius + pr.r) destroyProp(pr, src);
   for (let i = 0; i < CIV_MAX; i++) { const c = civs[i]; if (c.state >= 0) { const dd = d2(c.x, c.z, p.x, p.z); if (dd < radius * .85 && p.y < 4) killCiv(i, src, (c.x - p.x) / (dd + .1), (c.z - p.z) / (dd + .1)); } }
+  if (src === 'kaiju' && sam) { const ds = Math.hypot(sam.x - p.x, 1.5 - p.y, sam.z - p.z); if (ds < radius + 3) samDamage(dmg * (1 - ds / (radius + 3) * .5)); }
   if (src === 'kaiju') { const dd = Math.hypot(tank.pos.x - p.x, 1.5 - p.y, tank.pos.z - p.z); if (dd < radius + 2) damageTank(dmg * (1 - dd / (radius + 2) * .5)); }
   if (!small) panicAt(p.x, p.z, radius * 4);
 }
@@ -900,6 +917,7 @@ function fireCannon() {
 function fireMG() {
   const mz = coax.getWorldPosition(new V3()); const dir = aimPoint.clone().sub(mz).normalize();
   dir.x += rand(-.02, .02); dir.y += rand(-.012, .012); dir.z += rand(-.02, .02); dir.normalize();
+  flakAssist(mz, dir); // v0.4: MG rounds snap onto a flyer close to the crosshair
   const hit = castRay(mz, dir, 220, { props: true, civs: true }); const end = mz.clone().addScaledVector(dir, hit.t);
   const tr = tracers[tracerI]; tracerI = (tracerI + 1) % tracers.length; tr.m.visible = true; tr.t = .05; tr.m.position.copy(mz); tr.m.lookAt(end); tr.m.scale.set(.07, .07, hit.t);
   fires.spawn(mz.x, mz.y, mz.z, 0, 0, 0, .35, '#ffd27a', .06); sfx.mg();
@@ -951,7 +969,7 @@ function updateTank(dt) {
   for (let i = 0; i < CIV_MAX; i++) { const c = civs[i]; if (c.state < 0) continue; const dd = d2(c.x, c.z, tank.pos.x, tank.pos.z); if (dd < 2.6) { if (Math.abs(tank.speed) > 3) killCiv(i, 'player', fx * Math.sign(tank.speed), fz * Math.sign(tank.speed)); else { c.x = tank.pos.x + (c.x - tank.pos.x) / (dd + .01) * 2.6; c.z = tank.pos.z + (c.z - tank.pos.z) / (dd + .01) * 2.6; } } }
   // turret aim
   const desY = Math.atan2(aimPoint.x - tank.pos.x, aimPoint.z - tank.pos.z); const df = angDiff(desY, tank.turretYaw); tank.turretYaw += clamp(df, -7 * dt, 7 * dt);
-  const hd = Math.max(d2(aimPoint.x, aimPoint.z, tank.pos.x, tank.pos.z), 1); tank.pitch = clamp(Math.atan2(aimPoint.y - 2.3, hd), -.15, .55);
+  const hd = Math.max(d2(aimPoint.x, aimPoint.z, tank.pos.x, tank.pos.z), 1); tank.pitch = clamp(Math.atan2(aimPoint.y - 2.3, hd), -.15, .95);
   tank.reload -= dt; tank.mgCd -= dt; tank.recoil = Math.max(0, tank.recoil - dt * 4);
   if (ctl.cannon && tank.reload <= 0) { fireCannon(); tank.reload = .6; }
   if (ctl.mg && tank.mgCd <= 0) { fireMG(); tank.mgCd = .075; }
@@ -966,13 +984,15 @@ function syncTank() {
 }
 let camDist = 14, fov = 66; const _cb = { x0: 0, x1: 0, z0: 0, z1: 0, y1: 0 };
 function updateCamera(dt) {
-  camYaw += ctl.lookX; camPitch = clamp(camPitch + ctl.lookY, -.55, .32); ctl.lookX = ctl.lookY = 0;
+  camYaw += ctl.lookX; camPitch = clamp(camPitch + ctl.lookY, PITCH_MIN, PITCH_MAX); ctl.lookX = ctl.lookY = 0;
   if (trauma > 0) trauma = Math.max(0, trauma - dt * 1.4);
   const pivot = _v1.set(tank.pos.x, 3.8, tank.pos.z), cp = Math.cos(camPitch);
   const dir = _v2.set(Math.sin(camYaw) * cp, Math.sin(camPitch), Math.cos(camYaw) * cp);
-  const back = _v3.copy(dir).negate(); let dist = camDist;
+  // v0.4: when aiming up, the camera body rises above the turret (instead of sinking into the street) so the sky stays clear
+  const bp = Math.min(camPitch, .18), bcp = Math.cos(bp);
+  const back = _v3.set(-Math.sin(camYaw) * bcp, -Math.sin(bp), -Math.cos(camYaw) * bcp); let dist = camDist;
   for (const b of buildings) { if (!b.solid) continue; _cb.x0 = b.box.x0 - 1.5; _cb.x1 = b.box.x1 + 1.5; _cb.z0 = b.box.z0 - 1.5; _cb.z1 = b.box.z1 + 1.5; _cb.y1 = b.box.y1 + .6; const t = rayBox(pivot, back, _cb, dist); if (t >= 0 && t < dist) dist = Math.max(3, t - .3); }
-  camera.position.copy(pivot).addScaledVector(back, dist); camera.position.y = Math.max(camera.position.y + 1.3, .8);
+  camera.position.copy(pivot).addScaledVector(back, dist); camera.position.y = Math.max(camera.position.y + 1.3 + Math.max(0, camPitch - .18) * 7, .8);
   const o = _v4.copy(camera.position).addScaledVector(dir, dist + 1);
   const hit = castRay(o, dir, 260, {}); aimPoint.copy(o).addScaledVector(dir, hit.t);
   camera.lookAt(_v4.copy(camera.position).add(dir));
@@ -1059,7 +1079,7 @@ function makeMoth() {
     const b = new THREE.Mesh(new THREE.PlaneGeometry(6, 4.5).rotateX(-Math.PI / 2).translate(sd * 3, -.05, -3), wm); W.add(b);
     wings.push({ W, sd });
   }
-  return { G, mats: [fur, eyeM, wm], parts: { wings }, spheres: [{ o: new V3(0, 0, .5), r: 3.4 }], skin: '#9a8070', blood: '#ff9df0' };
+  return { G, mats: [fur, eyeM, wm], parts: { wings }, spheres: [{ o: new V3(0, 0, .5), r: 3.4 }, { o: new V3(-5.2, .3, .9), r: 2.7 }, { o: new V3(5.2, .3, .9), r: 2.7 }], skin: '#9a8070', blood: '#ff9df0' };
 }
 function makeSpawn() {
   const G = new THREE.Group(); const sk = kmat(pick(['#5a2a7a', '#3a6a2a', '#7a3a2a'])), eyeM = kmat('#aaff33', { emissive: new THREE.Color('#aaff00'), emissiveIntensity: 3 });
@@ -1194,17 +1214,26 @@ function updCrab(k, dt) {
   if (moving && Math.sin(k.walk * 1.5) * k.lastSw < 0) { k.lastSw = -k.lastSw; if (Math.random() < .5) footstep(k); }
 }
 function updMoth(k, dt) {
-  const P = k.parts; k.orbit += dt * .45; k.cdA -= dt;
-  const tx = tank.pos.x + Math.cos(k.orbit) * 32, tz = tank.pos.z + Math.sin(k.orbit) * 32, ty = 22 + Math.sin(k.t * .8) * 4;
-  const dv = _v5.set(tx - k.pos.x, ty - k.pos.y, tz - k.pos.z), L = dv.length(); if (L > .1) { const step = Math.min(k.speed * dt, L); k.pos.addScaledVector(dv.normalize(), step); }
-  const des = Math.atan2(dv.x, dv.z); k.heading += clamp(angDiff(des, k.heading), -2 * dt, 2 * dt); k.G.rotation.set(Math.sin(k.t * 2) * .1, k.heading, Math.sin(k.t * 1.3) * .2);
-  P.wings.forEach(({ W, sd }) => { W.rotation.z = sd * Math.sin(k.t * 9) * .6; });
+  // v0.4: cruises at 16-22 m on a 30 m orbit, then screeches and swoops down to ~9 m for each spore-bomb run (the window to shoot it)
+  const P = k.parts; k.orbit += dt * .45; k.cdA -= dt; k.swoop = Math.max(0, (k.swoop || 0) - dt);
+  const sw = k.swoop > 0, rad = sw ? 21 : 30;
+  const tx = tank.pos.x + Math.cos(k.orbit) * rad, tz = tank.pos.z + Math.sin(k.orbit) * rad, ty = sw ? 9 + Math.sin(k.t * 2) * 1.2 : 19 + Math.sin(k.t * .8) * 3;
+  const dv = _v5.set(tx - k.pos.x, ty - k.pos.y, tz - k.pos.z), L = dv.length(); if (L > .1) { const step = Math.min(k.speed * (sw ? 1.3 : 1) * dt, L); k.pos.addScaledVector(dv.normalize(), step); }
+  const des = Math.atan2(dv.x, dv.z); k.heading += clamp(angDiff(des, k.heading), -2 * dt, 2 * dt); k.G.rotation.set(Math.sin(k.t * 2) * .1 + (sw ? .25 : 0), k.heading, Math.sin(k.t * 1.3) * .2);
+  P.wings.forEach(({ W, sd }) => { W.rotation.z = sd * Math.sin(k.t * (sw ? 13 : 9)) * .6; });
   if (Math.random() < .4) fires.spawn(k.pos.x + rand(-3, 3), k.pos.y, k.pos.z + rand(-3, 3), 0, -2, 0, .3, '#ff9df0', .8);
   if (!tank.dead && k.cdA <= 0 && d2(k.pos.x, k.pos.z, tank.pos.x, tank.pos.z) < 75) {
-    k.cdA = rand(2.2, 3.6); const T = 1.5, tgt = _v6.set(tank.pos.x + Math.sin(tank.heading) * tank.speed * T * .5, 1, tank.pos.z + Math.cos(tank.heading) * tank.speed * T * .5);
-    const p = k.pos.clone(); p.y -= 1; const v = tgt.clone().sub(p).divideScalar(T); v.y += .5 * 20 * T;
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.7, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color('#9dff3a').multiplyScalar(1.5) })); m.position.copy(p); scene.add(m);
-    eShells.push({ p, v, life: 4, mesh: m }); sTone('sine', 400, 900, .3, .06 * vol(k));
+    k.cdA = rand(3.2, 4.6); k.swoop = 3.4; k.bombT = 1.5; sTone('sawtooth', 300, 1400, .5, .05 * vol(k));
+  }
+  if (k.bombT > 0) {
+    k.bombT -= dt;
+    if (k.bombT <= 0 && !tank.dead) {
+      const T = 1.5, atSam = sam && sam.state !== 'arming' && Math.random() < .4 && d2(k.pos.x, k.pos.z, sam.x, sam.z) < 80;
+      const tgt = atSam ? _v6.set(sam.x + rand(-2, 2), 1, sam.z + rand(-2, 2)) : _v6.set(tank.pos.x + Math.sin(tank.heading) * tank.speed * T * .5, 1, tank.pos.z + Math.cos(tank.heading) * tank.speed * T * .5);
+      const p = k.pos.clone(); p.y -= 1; const v = tgt.clone().sub(p).divideScalar(T); v.y += .5 * 20 * T;
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.7, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color('#9dff3a').multiplyScalar(1.5) })); m.position.copy(p); scene.add(m);
+      eShells.push({ p, v, life: 4, mesh: m }); sTone('sine', 400, 900, .3, .06 * vol(k));
+    }
   }
 }
 function updSpawn(k, dt) {
@@ -1249,6 +1278,197 @@ function updDying(k, dt) {
   }
   if (k.dt > 2.2) { k.pos.y -= dt * 3; }
   if (k.dt > 4.5) { scene.remove(k.G); k.removed = true; }
+}
+// ================= SAM SITE (v0.4) =================
+// When a flying kaiju is alive, a SAM launcher truck rises out of a street hatch. Park the tank inside its ring for SAM_LOCK
+// seconds (works with any input) and it fires a homing missile that one-shots the nearest flyer. Then it reloads.
+// Ground kaiju trampling it and spore bombs damage it; if destroyed, a new site deploys elsewhere a few seconds later.
+const SAM_R = 8, SAM_LOCK = 1.2, SAM_RELOAD = 9, SAM_HP = 100;
+let sam = null, samSpawnT = 1.5, samCount = 0, samKills = 0;
+const missiles = [];
+const _sv1 = new V3(), _sv2 = new V3(), _sv3 = new V3();
+const BOX1 = new THREE.BoxGeometry(1, 1, 1);
+const samM = { olive: std('#56663f'), dark: std('#26292a'), light: std('#c9cfbf'), white: std('#f0efe8'), red: std('#d02030', { emissive: new THREE.Color('#600010') }), glass: std('#1c3550', { emissive: new THREE.Color('#0a2a40') }), stripe: std('#ffd23f'), lamp: new THREE.MeshBasicMaterial({ color: new THREE.Color('#2bf3ff').multiplyScalar(2) }) };
+const samBeamMat = new THREE.MeshBasicMaterial({ color: '#2bf3ff', transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
+const samRingMat = new THREE.MeshBasicMaterial({ color: '#2bf3ff', transparent: true, opacity: .75, depthWrite: false, side: THREE.DoubleSide });
+const samProgMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .95, depthWrite: false, side: THREE.DoubleSide });
+const samBeamGeo = new THREE.CylinderGeometry(.7, .7, 90, 12, 1, true).translate(0, 45, 0);
+const samRingGeo = new THREE.RingGeometry(SAM_R - .45, SAM_R, 56).rotateX(-Math.PI / 2);
+const misBodyGeo = new THREE.CylinderGeometry(.22, .22, 2.4, 8).rotateX(Math.PI / 2), misNoseGeo = new THREE.ConeGeometry(.22, .7, 8).rotateX(Math.PI / 2).translate(0, 0, 1.55), misFinGeo = new THREE.BoxGeometry(.9, .05, .45).translate(0, 0, -1);
+Object.assign(sfx, {
+  samLaunch() { sNoise(1.8, 700, 2600, .8); sTone('sawtooth', 90, 420, 1.2, .18); sTone('sine', 60, 30, .6, .7); },
+  lockBeep(p) { sTone('square', 900 + p * 900, 900 + p * 900, .06, .07); },
+  samReady() { [660, 880, 1320].forEach((f, i) => setTimeout(() => sTone('triangle', f, f, .12, .09), i * 90)); },
+  samOnline() { [440, 660, 440, 660].forEach((f, i) => setTimeout(() => sTone('square', f, f * 1.02, .14, .07), i * 140)); }
+});
+function makeSamTruck() {
+  const G = new THREE.Group(), body = new THREE.Group(); G.add(body);
+  mesh(body, BOX1, samM.olive, 0, 1.25, -.4, 2.6, .9, 6.2);
+  mesh(body, BOX1, samM.olive, 0, 2.1, 2.55, 2.5, 1.5, 1.7);
+  mesh(body, BOX1, samM.glass, 0, 2.35, 3.42, 2.2, .7, .06);
+  mesh(body, BOX1, samM.stripe, 0, 1.25, 3.45, 2.62, .18, .04);
+  mesh(body, BOX1, samM.stripe, 0, 1.72, -3.2, 2.62, .06, .5);
+  for (const z of [-2.6, -1.2, 2.4]) for (const sd of [-1, 1]) { const w = mesh(body, CYL, samM.dark, sd * 1.25, .55, z, .55, .4, .55); w.rotation.z = Math.PI / 2; }
+  for (const sd of [-1, 1]) for (const z of [-3, 1.4]) mesh(body, BOX1, samM.dark, sd * 1.75, .45, z, .3, .9, .3);
+  const turn = new THREE.Group(); turn.position.set(0, 1.75, -1.4); body.add(turn);
+  mesh(turn, CYL, samM.dark, 0, .15, 0, 1.0, .3, 1.0);
+  const rack = new THREE.Group(); rack.position.set(0, .8, -.4); rack.rotation.x = -.75; turn.add(rack);
+  mesh(rack, BOX1, samM.light, 0, 0, .6, 1.9, 1.3, 4.2);
+  mesh(rack, BOX1, samM.dark, 0, 0, -1.55, 2.0, 1.4, .1);
+  mesh(rack, BOX1, samM.stripe, 0, .66, .6, 1.92, .04, 1.2);
+  const loaded = [];
+  for (const sx of [-.48, .48]) for (const sy of [-.32, .32]) { const n = new THREE.Mesh(misNoseGeo, samM.red); n.position.set(sx, sy, 1.3); n.castShadow = true; rack.add(n); loaded.push(n); }
+  const radar = new THREE.Group(); radar.position.set(0, 3.2, 2.3); body.add(radar);
+  mesh(radar, CYL, samM.dark, 0, -.25, 0, .08, .5, .08);
+  mesh(radar, SPH, samM.white, 0, .2, 0, .75, .75, .16);
+  const lamp = new THREE.Mesh(SPH, samM.lamp); lamp.position.set(0, 2.98, 2.9); lamp.scale.setScalar(.18); body.add(lamp);
+  return { G, body, turn, rack, loaded, radar, lamp };
+}
+function flyersAlive() { let n = 0; for (const k of kaijus) if (k.flying && !k.dying) n++; return n; }
+function nearestFlyer(x, z) { let b = null, bd = 1e9; for (const k of kaijus) { if (!k.flying || k.dying) continue; const d = d2(k.pos.x, k.pos.z, x, z); if (d < bd) { bd = d; b = k; } } return b; }
+function flakAssist(o, dir) {
+  for (const k of kaijus) {
+    if (!k.flying || k.dying) continue; const c = k.spheres[0].c; _sv1.copy(c).sub(o); const L = _sv1.length(); if (L > 200 || L < 1) continue; _sv1.divideScalar(L);
+    if (_sv1.dot(dir) > Math.cos(.1)) { dir.copy(_sv1); dir.x += rand(-.012, .012); dir.y += rand(-.012, .012); dir.z += rand(-.012, .012); dir.normalize(); return; }
+  }
+}
+// pick a spot on a street (not at an intersection, not under the maglev, not inside a building), ~50 m from the tank, away from ground kaiju
+function samSpot() {
+  let best = null, bs = -1e9;
+  for (let i = 0; i < 90; i++) {
+    const along = Math.random() < .5, r = pick(ROADS), t = rand(-116, 116);
+    if (!along && r === MAGLEV_Z) continue;
+    if (ROADS.some(q => Math.abs(q - t) < 8)) continue;
+    const x = along ? r : t, z = along ? t : r;
+    if (insideBuilding(x, z, 3)) continue;
+    const d = d2(x, z, tank.pos.x, tank.pos.z); if (d < 26) continue;
+    let sc = -Math.abs(d - 50) + rand(0, 8);
+    for (const k of kaijus) if (!k.dying && !k.flying && d2(k.pos.x, k.pos.z, x, z) < 30) sc -= 40;
+    if (sam && d2(sam.x, sam.z, x, z) < 30) sc -= 30;
+    if (sc > bs) { bs = sc; best = { x, z, along }; }
+  }
+  if (!best) { const r = ROADS.reduce((a, q) => Math.abs(q - tank.pos.x) < Math.abs(a - tank.pos.x) ? q : a, ROADS[0]); best = { x: r, z: clamp(tank.pos.z + (tank.pos.z > 0 ? -36 : 36), -116, 116), along: true }; }
+  return best;
+}
+function spawnSAM() {
+  const s = samSpot(), m = makeSamTruck();
+  m.G.position.set(s.x, -4.2, s.z); m.G.rotation.y = (s.along ? 0 : Math.PI / 2) + (Math.random() < .5 ? Math.PI : 0); scene.add(m.G);
+  const beam = new THREE.Mesh(samBeamGeo, samBeamMat); beam.position.set(s.x, 0, s.z); scene.add(beam);
+  const ring = new THREE.Mesh(samRingGeo, samRingMat); ring.position.set(s.x, .08, s.z); scene.add(ring);
+  const prog = new THREE.Mesh(new THREE.BufferGeometry(), samProgMat); prog.position.set(s.x, .1, s.z); scene.add(prog);
+  for (const pr of props) if (pr.alive && d2(pr.x, pr.z, s.x, s.z) < 4.5) destroyProp(pr, 'sam');
+  sam = Object.assign(m, { x: s.x, z: s.z, state: 'arming', t: 0, lockT: 0, reloadT: 0, hp: SAM_HP, beam, ring, prog, progP: -1, beepT: 0, noFlyT: 0, warned: false });
+  samCount++; decal(s.x, s.z, 3.8, '#1a1a1e'); puff(_sv1.set(s.x, 1, s.z), 8, '#8a8480', 1.6, 3, 2);
+  banner('SAM SITE ONLINE', 'Flyer overhead! Drive into the \u25B2 ring to launch a homing missile', 3.2);
+  toast('\u{1F680} SAM SITE ONLINE \u2014 drive to it!'); sfx.samOnline(); rumble(.3, .5, 200);
+}
+function removeSAM(destroyed) {
+  if (!sam) return; const s = sam; sam = null;
+  scene.remove(s.G); scene.remove(s.beam); scene.remove(s.ring); scene.remove(s.prog); s.prog.geometry.dispose();
+  if (destroyed) { explode(_sv1.set(s.x, 2, s.z), 9, 0, 'sam'); debris(_sv1.set(s.x, 2, s.z), 14, ['#56663f', '#26292a', '#c9cfbf'], .7, 12); toast('\u{1F4A5} SAM SITE DESTROYED \u2014 new site deploying\u2026'); samSpawnT = 6; }
+  else { puff(_sv1.set(s.x, 1, s.z), 6, '#8a8480', 1.4, 2, 1.6); toast('SAM site stood down \u2014 skies clear'); }
+}
+function samDamage(a) {
+  if (!sam || a <= 0) return; sam.hp -= a;
+  if (!sam.warned && sam.hp < SAM_HP * .5) { sam.warned = true; toast('\u26A0 SAM SITE UNDER ATTACK!'); }
+  if (sam.hp <= 0) removeSAM(true);
+}
+function launchSAM(tgt) {
+  const s = sam; s.state = 'reload'; s.reloadT = SAM_RELOAD; s.lockT = 0; s.loaded.forEach(n => n.visible = false);
+  s.G.updateMatrixWorld(true);
+  const p = s.rack.localToWorld(new V3(0, 0, 3)), v = s.rack.getWorldDirection(new V3()).multiplyScalar(28);
+  const G = new THREE.Group(); G.add(new THREE.Mesh(misBodyGeo, samM.white)); G.add(new THREE.Mesh(misNoseGeo, samM.red)); for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(misFinGeo, samM.dark); f.rotation.z = i * Math.PI / 2; G.add(f); }
+  G.position.copy(p); scene.add(G);
+  missiles.push({ p, v, t: 0, tgt, G });
+  burst(p, 18, { speed: 10, size: 1 }); puff(_sv1.set(s.x, 1.5, s.z), 10, '#cfc8c0', 2, 5, 2.5); flash(p, '#ffd080', 70, .25);
+  sfx.samLaunch(); shakeAt(p, .35, 60); rumble(.6, .8, 300); toast('\u{1F680} MISSILE AWAY!');
+}
+function samKill(k) {
+  const c = k.spheres[0].c.clone();
+  explode(c, 13, 0, 'sam');
+  burst(c, 40, { speed: 26, size: 2.2 }); puff(c, 14, '#3a3436', 4, 7, 3.5);
+  for (let i = 0; i < 26; i++) fires.spawn(c.x, c.y, c.z, rand(-22, 22), rand(-10, 22), rand(-22, 22), rand(1.2, 2.6), pick(['#ffd27a', '#ff8a30', '#ff3b20']), rand(.4, .9));
+  for (let i = 0; i < 40; i++) chunks.spawn(c.x, c.y, c.z, rand(-20, 20), rand(-4, 20), rand(-20, 20), rand(.3, 1.1), pick([k.blood, k.blood, k.skin, '#ffffff']), rand(3, 5));
+  flash(c, '#ffb060', 140, .45);
+  killKaiju(k); samKills++;
+  addScore(500, c.clone().setY(c.y + 4), 'SAM DIRECT HIT! +500', '#2bf3ff');
+  banner('SPLASH ONE!', k.name + ' shot down by SAM', 2.2);
+  slowT = .8; timeScale = .3; addTrauma(.9); rumble(1, 1, 700); sfx.boom(1);
+}
+function updateMissiles(dt) {
+  for (let i = missiles.length - 1; i >= 0; i--) {
+    const m = missiles[i]; m.t += dt;
+    if (!m.tgt || m.tgt.dying) m.tgt = nearestFlyer(m.p.x, m.p.z);
+    const speed = Math.min(28 + m.t * 80, 115);
+    if (m.tgt && m.t > .35) { _sv1.copy(m.tgt.spheres[0].c).sub(m.p).normalize().multiplyScalar(speed); m.v.lerp(_sv1, Math.min(1, dt * (3 + m.t * 8))); }
+    else m.v.y += 30 * dt;
+    m.v.setLength(speed); m.p.addScaledVector(m.v, dt); m.G.position.copy(m.p); m.G.lookAt(_sv2.copy(m.p).add(m.v));
+    for (let j = 0; j < (LOW ? 1 : 2); j++) smokes.spawn(m.p.x + rand(-.2, .2), m.p.y + rand(-.2, .2), m.p.z + rand(-.2, .2), rand(-.6, .6), rand(.3, 1), rand(-.6, .6), rand(.7, 1.3), '#dcd6cf', 2.4);
+    fires.spawn(m.p.x, m.p.y, m.p.z, -m.v.x * .02, -m.v.y * .02, -m.v.z * .02, rand(.5, .8), pick(['#ffd27a', '#ff8a30']), .12);
+    if (m.tgt) { const sp = m.tgt.spheres[0]; if (m.p.distanceTo(sp.c) < sp.r + 2.2) { samKill(m.tgt); scene.remove(m.G); missiles.splice(i, 1); continue; } }
+    if (m.t > 7 || (m.t > 1 && m.p.y < .3)) { explode(m.p.clone(), 7, 60, 'sam'); scene.remove(m.G); missiles.splice(i, 1); }
+  }
+}
+function updateSAM(dt) {
+  const fl = flyersAlive();
+  if (!sam) {
+    if (fl > 0 && state === 'play') { samSpawnT -= dt; if (samSpawnT <= 0) spawnSAM(); } else samSpawnT = Math.min(Math.max(samSpawnT, 1.2), 6);
+  } else {
+    const s = sam; s.t += dt; const pulse = .5 + .5 * Math.sin(s.t * 5);
+    samBeamMat.opacity = s.state === 'ready' ? .2 + pulse * .2 : .1; samRingMat.opacity = s.state === 'ready' ? .55 + pulse * .4 : .45;
+    const col = s.state === 'reload' ? '#ffb040' : '#2bf3ff'; samBeamMat.color.set(col); samRingMat.color.set(col);
+    s.radar.rotation.y += dt * 3; s.lamp.visible = Math.sin(s.t * 10) > 0;
+    if (s.state === 'arming') { s.G.position.y = Math.min(0, -4.2 + s.t / 1.3 * 4.2); if (Math.random() < .5) smokes.spawn(s.x + rand(-2, 2), .5, s.z + rand(-3, 3), 0, 1, 0, 1.2, '#8a8480', 1); if (s.t >= 1.3) { s.state = 'ready'; s.G.position.y = 0; sfx.samReady(); } }
+    const tgt = nearestFlyer(s.x, s.z);
+    if (tgt) { const yaw = Math.atan2(tgt.pos.x - s.x, tgt.pos.z - s.z) - s.G.rotation.y; s.turn.rotation.y += angDiff(yaw, s.turn.rotation.y) * Math.min(1, dt * 3); const hd = Math.max(d2(tgt.pos.x, tgt.pos.z, s.x, s.z), 1); s.rack.rotation.x = lerp(s.rack.rotation.x, -clamp(Math.atan2(tgt.pos.y - 3, hd), .35, 1.1), Math.min(1, dt * 3)); }
+    const dT = d2(tank.pos.x, tank.pos.z, s.x, s.z);
+    { // solid truck: push the tank out of its (rotated) footprint
+      const ry = s.G.rotation.y, cs = Math.cos(ry), sn = Math.sin(ry), lx0 = tank.pos.x - s.x, lz0 = tank.pos.z - s.z;
+      const lx = lx0 * cs - lz0 * sn, lz = lx0 * sn + lz0 * cs, hx = 1.4 + 2, hz = 3.7 + 2;
+      if (Math.abs(lx) < hx && Math.abs(lz) < hz) { let nx = lx, nz = lz; if (hx - Math.abs(lx) < hz - Math.abs(lz)) nx = Math.sign(lx || 1) * hx; else nz = Math.sign(lz || 1) * hz; tank.pos.x = s.x + nx * cs + nz * sn; tank.pos.z = s.z - nx * sn + nz * cs; tank.speed *= .6; }
+    }
+    const inR = dT < SAM_R && !tank.dead && state === 'play';
+    if (s.state === 'ready') {
+      if (inR && tgt) { if (s.lockT === 0) toast('\u{1F3AF} SAM LOCKING ON\u2026'); s.lockT += dt; s.beepT -= dt; if (s.beepT <= 0) { s.beepT = .22 - s.lockT * .1; sfx.lockBeep(s.lockT / SAM_LOCK); } if (s.lockT >= SAM_LOCK) launchSAM(tgt); }
+      else s.lockT = Math.max(0, s.lockT - dt * 2);
+    } else if (s.state === 'reload') {
+      s.reloadT -= dt; const nl = Math.floor((1 - s.reloadT / SAM_RELOAD) * 4); s.loaded.forEach((n, i) => n.visible = i < nl);
+      if (s.reloadT <= 0) { s.state = 'ready'; s.lockT = 0; s.loaded.forEach(n => n.visible = true); if (fl > 0) { toast('\u{1F680} SAM RELOADED \u2014 drive in again!'); sfx.samReady(); } }
+    }
+    const pp = s.state === 'ready' ? s.lockT / SAM_LOCK : s.state === 'reload' ? 1 - s.reloadT / SAM_RELOAD : 0, q = Math.round(clamp(pp, 0, 1) * 40) / 40;
+    if (q !== s.progP) { s.progP = q; s.prog.geometry.dispose(); s.prog.geometry = q > 0 ? new THREE.RingGeometry(SAM_R - 1.6, SAM_R - .6, 48, 1, Math.PI / 2, q * Math.PI * 2).rotateX(-Math.PI / 2) : new THREE.BufferGeometry(); samProgMat.color.set(s.state === 'reload' ? '#ffb040' : '#ffffff'); }
+    for (const k of kaijus) { if (k.dying || k.flying) continue; if (d2(k.pos.x, k.pos.z, s.x, s.z) < (k.radius || 1.3) + 3) samDamage(k.type === 'spawn' ? 6 * dt : 40 * dt); if (!sam) break; }
+    if (sam) { if (fl === 0 && missiles.length === 0 && s.state !== 'arming') { s.noFlyT += dt; if (s.noFlyT > 3) removeSAM(false); } else s.noFlyT = 0; }
+  }
+  updateMissiles(dt);
+}
+function drawSamMinimap() {
+  if (sam) {
+    const sx = clamp(mx(sam.x), 7, 173), sz = clamp(mx(sam.z), 7, 173), pl = .5 + .5 * Math.sin(performance.now() / 150);
+    mctx.strokeStyle = mctx.fillStyle = sam.state === 'reload' ? '#ffb040' : '#2bf3ff'; mctx.lineWidth = 2;
+    mctx.beginPath(); mctx.arc(sx, sz, 7 + pl * 4, 0, 7); mctx.stroke(); mctx.lineWidth = 1;
+    mctx.beginPath(); mctx.moveTo(sx, sz - 6); mctx.lineTo(sx - 5, sz + 4); mctx.lineTo(sx + 5, sz + 4); mctx.fill();
+  }
+  mctx.fillStyle = '#ffffff'; for (const m of missiles) mctx.fillRect(mx(m.p.x) - 1.5, mx(m.p.z) - 1.5, 3, 3);
+}
+const SAM_C = 213.6;
+function updateSamHUD() {
+  const mk = $('sammark'), lk = $('samlock');
+  if (!sam || state !== 'play' || paused) { if (mk.style.display !== 'none') mk.style.display = 'none'; if (lk.style.display !== 'none') lk.style.display = 'none'; return; }
+  _sv3.set(sam.x, 7.5, sam.z).project(camera);
+  let x = (_sv3.x * .5 + .5) * innerWidth, y = (-_sv3.y * .5 + .5) * innerHeight; const behind = _sv3.z > 1;
+  if (behind) { x = innerWidth - x; y = innerHeight - 60; }
+  const x0 = 70, x1 = innerWidth - (inputMode === 'touch' ? 150 : 70), y0 = 120, y1 = innerHeight - 200, off = behind || x < x0 || x > x1 || y < y0 || y > y1;
+  x = clamp(x, x0, x1); y = clamp(y, y0, Math.max(y0, y1));
+  mk.style.display = 'block'; mk.style.transform = 'translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px) translate(-50%,-100%)';
+  const ang = off ? Math.atan2(y - innerHeight / 2, x - innerWidth / 2) * 180 / Math.PI + 90 : 180;
+  $('samarrow').style.transform = 'rotate(' + ang.toFixed(0) + 'deg)';
+  const d = d2(tank.pos.x, tank.pos.z, sam.x, sam.z), inR = d < SAM_R;
+  setText('samdist', Math.round(d) + 'm \u00B7 ' + (sam.state === 'arming' ? 'DEPLOYING' : sam.state === 'reload' ? 'RELOAD ' + Math.ceil(sam.reloadT) + 's' : flyersAlive() === 0 ? 'STANDBY' : inR ? 'LOCKING' : 'DRIVE IN'));
+  mk.classList.toggle('reload', sam.state !== 'ready');
+  const show = sam.state === 'ready' && sam.lockT > 0; if (show) mk.style.display = 'none';
+  lk.style.display = show ? 'block' : 'none';
+  if (show) $('samlockfg').style.strokeDashoffset = (SAM_C * (1 - clamp(sam.lockT / SAM_LOCK, 0, 1))).toFixed(1);
 }
 // ================= WAVES =================
 let waveState = 'idle', interT = 0, spawnQ = [], spawnT = 0;
@@ -1359,6 +1579,7 @@ function drawMinimap(dt) {
   for (const c of civs) { if (c.state < 0) continue; mctx.fillStyle = c.state === 1 ? '#ffe14a' : '#ffffff'; mctx.fillRect(mx(c.x) - .7, mx(c.z) - .7, 1.5, 1.5); }
   mctx.fillStyle = '#5dff9a'; for (const p of pickups) mctx.fillRect(mx(p.g.position.x) - 2, mx(p.g.position.z) - 2, 4, 4);
   for (const k of kaijus) { if (k.dying) continue; const r = k.type === 'boss' ? 6 : k.type === 'spawn' ? 1.8 : 4; mctx.fillStyle = k.type === 'moth' ? '#ff9df0' : '#ff3b3b'; mctx.beginPath(); mctx.arc(clamp(mx(k.pos.x), 3, 177), clamp(mx(k.pos.z), 3, 177), r, 0, 7); mctx.fill(); }
+  drawSamMinimap();
   const tx = mx(tank.pos.x), tz = mx(tank.pos.z);
   mctx.strokeStyle = 'rgba(43,243,255,.5)'; mctx.beginPath(); mctx.moveTo(tx, tz); mctx.lineTo(tx + Math.sin(camYaw - .5) * 30, tz + Math.cos(camYaw - .5) * 30); mctx.moveTo(tx, tz); mctx.lineTo(tx + Math.sin(camYaw + .5) * 30, tz + Math.cos(camYaw + .5) * 30); mctx.stroke();
   mctx.save(); mctx.translate(tx, tz); mctx.rotate(-tank.heading); mctx.fillStyle = '#2bf3ff'; mctx.beginPath(); mctx.moveTo(0, 6); mctx.lineTo(-4, -4); mctx.lineTo(4, -4); mctx.fill(); mctx.restore();
@@ -1377,7 +1598,7 @@ function updateHUD(dt) {
   const boss = kaijus.find(k => k.boss && !k.dying); $('bossbar').style.display = boss ? 'block' : 'none';
   if (boss) { $('bossname').textContent = boss.name; $('bossfill').style.width = (boss.hp / boss.maxHp * 100) + '%'; }
   for (const k of kaijus) {
-    if (!k.bar) continue; const top = k.spheres[1] ? k.spheres[1].c : k.spheres[0].c; _v6.set(top.x, top.y + (k.spheres[1] ? k.spheres[1].r : k.spheres[0].r) + 1.5, top.z).project(camera);
+    if (!k.bar) continue; const bs = (k.type !== 'moth' && k.spheres[1]) || k.spheres[0], top = bs.c; _v6.set(top.x, top.y + bs.r + 1.5, top.z).project(camera);
     if (_v6.z > 1 || Math.abs(_v6.x) > 1.1 || Math.abs(_v6.y) > 1.1) { k.bar.style.display = 'none'; continue; }
     k.bar.style.display = 'block'; k.bar.style.left = ((_v6.x * .5 + .5) * innerWidth) + 'px'; k.bar.style.top = ((-_v6.y * .5 + .5) * innerHeight) + 'px'; k.barFill.style.width = Math.max(0, k.hp / k.maxHp * 100) + '%';
   }
@@ -1386,7 +1607,7 @@ function updateHUD(dt) {
 // ================= INPUT LAYER (v0.3) =================
 // Keyboard/mouse, gamepad and touch all write into one shared control state (ctl).
 // The game logic only reads ctl.* and calls actions.*, so every input source behaves identically.
-const VERSION = 'v0.3';
+const VERSION = 'v0.4';
 const ctl = { move: 0, turn: 0, cannon: false, mg: false, boost: false, lookX: 0, lookY: 0 };
 let inputMode = IS_TOUCH ? 'touch' : 'kb', rumbleT = 0, toastT = 0, lastTouchT = -1e9, wasLocked = false;
 const recentTouch = () => performance.now() - lastTouchT < 1000;
@@ -1557,7 +1778,7 @@ function aimAssist(dt, k) {
   }
   if (!best) return;
   const str = (1 - Math.max(bestA, 0) / MAXA) * 2.2 * dt * k;
-  camYaw += angDiff(by, camYaw) * Math.min(str, .2); camPitch = clamp(camPitch + (bp - camPitch) * Math.min(str * .6, .15), -.55, .32);
+  camYaw += angDiff(by, camYaw) * Math.min(str, .2); camPitch = clamp(camPitch + (bp - camPitch) * Math.min(str * .6, .15), PITCH_MIN, PITCH_MAX);
 }
 
 // ---------- fullscreen / orientation / audio lifecycle ----------
@@ -1620,15 +1841,15 @@ function frame(now) {
   } else if (!paused) {
     if (slowT > 0) { slowT -= rdt; if (slowT <= 0) timeScale = 1; }
     const dt = rdt * timeScale; gameTime += dt;
-    updateTank(dt); updateShells(dt); updateKaijus(dt); updateCivs(dt); updateCollapses(dt); updatePickups(dt); updateWorld(dt, gameTime);
+    updateTank(dt); updateShells(dt); updateKaijus(dt); updateSAM(dt); updateCivs(dt); updateCollapses(dt); updatePickups(dt); updateWorld(dt, gameTime);
     if (state === 'play') updateWaves(dt);
-    syncTank(); updateCamera(rdt); placeSun(tank.pos.x, tank.pos.z); updateHUD(rdt);
+    syncTank(); updateCamera(rdt); placeSun(tank.pos.x, tank.pos.z); updateHUD(rdt); updateSamHUD();
   }
   renderer.render(scene, camera);
 }
 $('loading').style.display = 'none'; $('title').style.display = 'flex';
 requestAnimationFrame(frame);
-window.__game = { get state() { return state; }, tank, kaijus, buildings, civs, startGame, spawnKaiju, damageTank, get paused() { return paused; }, get inputMode() { return inputMode; }, get camYaw() { return camYaw; }, version: VERSION, pad, ctl, touch: TCH, quality: QUALITY, isTouch: IS_TOUCH, get camPitch() { return camPitch; }, setAim(y, p) { camYaw = y; camPitch = p; }, get score() { return score; }, get wave() { return wave; }, get fps() { return fps; }, renderer };
+window.__game = { get sam() { return sam; }, samDamage, launchSAM, camera, PITCH_MAX, missiles, samSpot, get samKills() { return samKills; }, get state() { return state; }, tank, kaijus, buildings, civs, startGame, spawnKaiju, damageTank, get paused() { return paused; }, get inputMode() { return inputMode; }, get camYaw() { return camYaw; }, version: VERSION, pad, ctl, touch: TCH, quality: QUALITY, isTouch: IS_TOUCH, get camPitch() { return camPitch; }, setAim(y, p) { camYaw = y; camPitch = p; }, get score() { return score; }, get wave() { return wave; }, get fps() { return fps; }, renderer };
 </script>
 </body>
 </html>

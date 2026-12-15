@@ -1,4 +1,4 @@
-# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype)
+# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.2
 
 A third-person tank vs. kaiju browser game set in a procedurally generated Japanese small town with near-future touches.
 It is a single self-contained `index.html` built on Three.js r160. There are no other assets: all textures, signs and sounds are generated in code.
@@ -17,7 +17,7 @@ cd /home/box/games/kaiju-tank-prototype && python3 -m http.server 8000
 **Option B:** double-click / open `index.html` directly (file://). Browsers block local module imports over file://,
 so the game automatically falls back to loading Three.js from the unpkg CDN (needs internet).
 
-Click **DEPLOY**, then click in the game to lock the mouse. Press P or Esc to pause.
+Click **DEPLOY** (or press **A / ✕ / Start** on a controller). With keyboard and mouse, click in the game to lock the mouse; on a controller no pointer lock is needed. Press P / Esc / Start to pause.
 
 ## Controls
 
@@ -30,6 +30,24 @@ Click **DEPLOY**, then click in the game to lock the mouse. Press P or Esc to pa
 | Right click (hold) / E | Coaxial machine gun |
 | Shift | Boost (also lets you ram buildings, props and small kaiju) |
 | P / Esc | Pause |
+
+### Controller (Gamepad API, standard mapping: Xbox / PlayStation / generic)
+
+Plug in or pair a controller and press any button; a "🎮 Controller connected" toast appears. On-screen hints follow whichever input you used last.
+
+| Input | Action |
+|---|---|
+| Left stick ↑ / ↓ | Drive forward / reverse (analog) |
+| Left stick ← / → | Rotate hull |
+| Right stick | Aim turret + camera (0.15 radial deadzone, response curve, light aim assist toward kaiju near the crosshair) |
+| RT / R2 (button 7) | Main cannon |
+| LT / L2 (button 6) or RB / R1 (button 5) | Machine gun |
+| LB / L1 (button 4) or A / ✕ (button 0) | Boost |
+| Y / △ (button 3) | Recenter camera behind the tank |
+| Start / Options (button 9) | Pause / resume |
+| A / ✕ or Start | DEPLOY on the title screen, REDEPLOY on game over, resume when paused |
+
+Rumble (dual-rumble) fires on the cannon, when you take damage, on nearby kaiju stomps, on kaiju kills and when the tank is destroyed, if the browser and controller support it. Keyboard and mouse keep working at the same time.
 
 ## Gameplay
 
@@ -51,7 +69,7 @@ Click **DEPLOY**, then click in the game to lock the mouse. Press P or Esc to pa
 
 - `index.html`: the whole game (HTML + CSS + JS module)
 - `vendor/three.module.js`: Three.js r160, bundled for offline use
-- `screenshots-test/`: screenshots from the automated headless test run
+- `screenshots-test/`: screenshots from the automated headless test runs (`08-gamepad.png` is from the mocked-controller test)
 
 ## Known limitations (prototype)
 
@@ -59,4 +77,18 @@ Click **DEPLOY**, then click in the game to lock the mouse. Press P or Esc to pa
 - Civilian pathing is simple steering plus wall sliding, so the odd civilian can get stuck on a corner.
 - Kaiju walk straight through buildings (by design, they crush them). Spawnlings slide around buildings.
 - About 1000 draw calls at peak. A dedicated GPU or a recent integrated GPU should run it smoothly. For more speed, lower `setPixelRatio` or turn off `renderer.shadowMap.enabled` near the top of the script.
-- No save, settings menu or gamepad support yet.
+- No save or settings menu yet. Controller button remapping, sensitivity options and aim-assist strength aren't configurable yet. Rumble depends on browser support (Chrome/Edge support it; Firefox and Safari mostly don't).
+- The Gamepad API generally needs a secure context. http://localhost and file:// are fine; a plain-http LAN IP may not expose controllers.
+
+## Changelog
+
+### v0.2 (2026-12-14)
+- Controller support through the browser Gamepad API (standard mapping): analog drive and turn, right-stick aim with deadzone and response curve, RT cannon, LT/RB machine gun, LB/A boost, Y recenter, Start pause.
+- Light gamepad aim assist that pulls gently toward the kaiju nearest the crosshair.
+- Rumble feedback on cannon fire, damage, nearby stomps, kills and tank death, where supported.
+- Hot-plug: connect/disconnect toasts, and on-screen hints that switch between keyboard and controller layouts based on your last input. No pointer lock when playing on a controller.
+- A / Start activates DEPLOY, REDEPLOY and resume.
+- The title screen controls table lists keyboard and controller side by side, and a small version label (v0.2) was added.
+
+### v0.1 (2026-12-14)
+- First playable prototype: procedural Japanese town, destructible buildings and props, fleeing civilians, four kaiju types plus a boss, waves, HUD, minimap, particles, screen shake and WebAudio SFX.

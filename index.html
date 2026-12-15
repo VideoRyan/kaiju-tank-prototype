@@ -37,6 +37,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#120c1c;font-family:"S
 @keyframes pop{0%{opacity:0;margin-top:0}15%{opacity:1}100%{opacity:0;margin-top:-60px}}
 #vign{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px rgba(255,0,0,0)}
 #help{position:absolute;left:12px;bottom:12px;font-size:12px;opacity:.75;text-shadow:0 1px 0 #000}
+#toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:rgba(12,8,24,.85);border:1px solid #2bf3ff;border-radius:20px;padding:8px 18px;font-weight:700;opacity:0;transition:opacity .3s;z-index:40;pointer-events:none}
+.ver{position:fixed;right:204px;bottom:4px;font-size:10px;opacity:.5;z-index:41;pointer-events:none}
+.ctl-pad{display:none}body.padmode .ctl-pad{display:table-row}body.padmode .ctl-kb{display:none}
+.card td.pad{color:#7ff}
 .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:radial-gradient(ellipse at center,rgba(40,10,60,.45),rgba(5,0,10,.85))}
 .card{max-width:660px;text-align:center;padding:26px 36px;border-radius:16px;background:rgba(10,6,20,.78);border:1px solid rgba(255,80,220,.4);box-shadow:0 0 40px rgba(255,40,200,.25)}
 .card h1{margin:0;font-size:54px;letter-spacing:4px;text-shadow:0 0 20px #ff2bd6}
@@ -75,19 +79,24 @@ button:hover{filter:brightness(1.2)}
  <h1>怪獣戦車<small>KAIJU TANK &middot; NEO-SHŌWA 2049</small></h1>
  <p>Kaiju are stomping through sleepy Hoshizora-chō. You have one experimental tank. Blow them up, get the townsfolk to the green shelter beacons (try not to flatten them yourself), and wreck as much property as you like.</p>
  <table>
- <tr><td>W / S or &uarr; / &darr;</td><td>Drive forward / reverse</td></tr>
- <tr><td>A / D or &larr; / &rarr;</td><td>Rotate hull</td></tr>
- <tr><td>Mouse</td><td>Aim turret &amp; camera</td></tr>
- <tr><td>Left click / Space</td><td>Main cannon</td></tr>
- <tr><td>Right click (hold) / E</td><td>Machine gun</td></tr>
- <tr><td>Shift</td><td>Boost (ram buildings &amp; small kaiju!)</td></tr>
- <tr><td>P / Esc</td><td>Pause</td></tr>
+ <tr><td></td><td class="lbl">KEYBOARD / MOUSE</td><td class="lbl">🎮 CONTROLLER</td></tr>
+ <tr><td>Drive</td><td>W / S or &uarr; / &darr;</td><td class="pad">Left stick &uarr; / &darr;</td></tr>
+ <tr><td>Rotate hull</td><td>A / D or &larr; / &rarr;</td><td class="pad">Left stick &larr; / &rarr;</td></tr>
+ <tr><td>Aim turret &amp; camera</td><td>Mouse</td><td class="pad">Right stick (light aim assist)</td></tr>
+ <tr><td>Main cannon</td><td>Left click / Space</td><td class="pad">RT / R2</td></tr>
+ <tr><td>Machine gun</td><td>Right click (hold) / E</td><td class="pad">LT / L2 or RB / R1</td></tr>
+ <tr><td>Boost (ram stuff!)</td><td>Shift</td><td class="pad">LB / L1 or A / &#x2715;</td></tr>
+ <tr><td>Recenter camera</td><td>&ndash;</td><td class="pad">Y / &#x25B3;</td></tr>
+ <tr><td>Pause</td><td>P / Esc</td><td class="pad">Start / Options</td></tr>
  </table>
  <button id="startBtn">DEPLOY</button>
+ <div class="small">🎮 Controller? Press A / &#x2715; or Start to deploy.</div>
  <div class="small">Green crates repair your tank. Every 4th wave brings something BIG.</div>
 </div></div>
-<div id="pause" class="overlay" style="display:none"><div class="card"><h1>PAUSED</h1><p>Take a breath. The kaiju will wait.</p><button id="resumeBtn">RESUME</button></div></div>
-<div id="over" class="overlay" style="display:none"><div class="card"><h1>TANK DESTROYED<small>THE CITY MOURNS</small></h1><table id="stats"></table><button id="restartBtn">REDEPLOY</button></div></div>
+<div id="pause" class="overlay" style="display:none"><div class="card"><h1>PAUSED</h1><p>Take a breath. The kaiju will wait.</p><button id="resumeBtn">RESUME</button><div class="small">🎮 Start or A to resume</div></div></div>
+<div id="over" class="overlay" style="display:none"><div class="card"><h1>TANK DESTROYED<small>THE CITY MOURNS</small></h1><table id="stats"></table><button id="restartBtn">REDEPLOY</button><div class="small">🎮 A / Start to redeploy</div></div></div>
+<div id="toast"></div>
+<div class="ver">KAIJU TANK v0.2</div>
 <div id="loading">Loading Three.js&hellip;</div>
 <script type="module">
 let THREE;
@@ -693,7 +702,7 @@ function killCiv(i, src, dx, dz) {
   if (src === 'player') addScore(-100, p, '-100 CIVILIAN', '#ff4a4a');
 }
 function damageTank(a) {
-  if (tank.dead || state !== 'play' || !(a > 0)) return; tank.hp -= a; tank.lastHit = gameTime; addTrauma(clamp(a / 40, .08, .5)); vignT = .6; sfx.metal();
+  if (tank.dead || state !== 'play' || !(a > 0)) return; tank.hp -= a; tank.lastHit = gameTime; addTrauma(clamp(a / 40, .08, .5)); vignT = .6; sfx.metal(); if (a >= 2) rumble(clamp(a / 25, .3, 1), .6, clamp(a * 12, 120, 450));
   if (tank.hp <= 0) { tank.hp = 0; killTank(); }
 }
 let vignT = 0;
@@ -821,7 +830,7 @@ function fireCannon() {
   shells.push({ p: mz.clone(), v: dir.clone().multiplyScalar(175), life: 2, mesh });
   burst(mz, 12, { speed: 6, size: .8 }); for (let i = 0; i < 6; i++) fires.spawn(mz.x, mz.y, mz.z, dir.x * rand(10, 25), dir.y * 15, dir.z * rand(10, 25), rand(.6, 1.1), '#ffd27a', .25);
   puff(mz, 4, '#8a8480', .7, 3, 1.2); flash(mz, '#ffc070', 60, .1);
-  addTrauma(.3); tank.recoil = 1; sfx.cannon(); tank.speed -= Math.sign(dir.x * Math.sin(tank.heading) + dir.z * Math.cos(tank.heading)) * 2.5;
+  addTrauma(.3); tank.recoil = 1; sfx.cannon(); rumble(.55, .35, 140); tank.speed -= Math.sign(dir.x * Math.sin(tank.heading) + dir.z * Math.cos(tank.heading)) * 2.5;
   panicAt(tank.pos.x, tank.pos.z, 14);
 }
 function fireMG() {
@@ -863,10 +872,10 @@ function updateShells(dt) {
 function insideBuildingY(p) { for (const b of buildings) if (b.solid && p.x > b.box.x0 && p.x < b.box.x1 && p.z > b.box.z0 && p.z < b.box.z1 && p.y < b.box.y1) return true; return false; }
 function updateTank(dt) {
   if (tank.dead) return;
-  const fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-  const turn = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
-  const boost = keys.ShiftLeft || keys.ShiftRight;
-  const target = fwd > 0 ? (boost ? 25 : 15) : fwd < 0 ? -8 : 0;
+  const fwd = clamp((keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - pad.ly, -1, 1);
+  const turn = clamp((keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0) - pad.lx, -1, 1);
+  const boost = keys.ShiftLeft || keys.ShiftRight || pad.lb || pad.a;
+  const target = fwd > 0 ? (boost ? 25 : 15) * fwd : fwd < 0 ? 8 * fwd : 0;
   const acc = (Math.sign(target - tank.speed) !== Math.sign(tank.speed) && tank.speed !== 0) ? 34 : (boost ? 22 : 16);
   if (Math.abs(target - tank.speed) < acc * dt) tank.speed = target; else tank.speed += Math.sign(target - tank.speed) * acc * dt;
   const turnRate = 1.7 - Math.min(Math.abs(tank.speed) / 50, .4); tank.heading += turn * turnRate * dt;
@@ -882,8 +891,8 @@ function updateTank(dt) {
   const desY = Math.atan2(aimPoint.x - tank.pos.x, aimPoint.z - tank.pos.z); const df = angDiff(desY, tank.turretYaw); tank.turretYaw += clamp(df, -7 * dt, 7 * dt);
   const hd = Math.max(d2(aimPoint.x, aimPoint.z, tank.pos.x, tank.pos.z), 1); tank.pitch = clamp(Math.atan2(aimPoint.y - 2.3, hd), -.15, .55);
   tank.reload -= dt; tank.mgCd -= dt; tank.recoil = Math.max(0, tank.recoil - dt * 4);
-  if ((mouseL || keys.Space) && tank.reload <= 0) { fireCannon(); tank.reload = .6; }
-  if ((mouseR || keys.KeyE) && tank.mgCd <= 0) { fireMG(); tank.mgCd = .075; }
+  if ((mouseL || keys.Space || pad.rt > .5) && tank.reload <= 0) { fireCannon(); tank.reload = .6; }
+  if ((mouseR || keys.KeyE || pad.lt > .5 || pad.rb) && tank.mgCd <= 0) { fireMG(); tank.mgCd = .075; }
   if (gameTime - tank.lastHit > 4 && tank.hp < tank.maxHp) tank.hp = Math.min(tank.maxHp, tank.hp + 4 * dt);
   if (Math.abs(tank.speed) > 6 && Math.random() < .5) smokes.spawn(tank.pos.x - fx * 3 + rand(-1.5, 1.5), .3, tank.pos.z - fz * 3, rand(-1, 1), .5, rand(-1, 1), rand(.5, 1), '#b0a596', 1);
   const accel = (tank.speed - tank.lastSpeed) / Math.max(dt, .001); tank.lastSpeed = tank.speed; tank.tilt = lerp(tank.tilt, clamp(-accel * .006, -.08, .08), 1 - Math.exp(-8 * dt));
@@ -905,7 +914,7 @@ function updateCamera(dt) {
   const hit = castRay(o, dir, 260, {}); aimPoint.copy(o).addScaledVector(dir, hit.t);
   camera.lookAt(_v4.copy(camera.position).add(dir));
   const sh = trauma * trauma; camera.position.x += rand(-1, 1) * sh * 1.4; camera.position.y += rand(-1, 1) * sh * 1.4; camera.position.z += rand(-1, 1) * sh * 1.4; camera.rotation.z += rand(-1, 1) * sh * .06;
-  const tf = (keys.ShiftLeft || keys.ShiftRight) && Math.abs(tank.speed) > 16 ? 76 : 66; fov = lerp(fov, tf, 1 - Math.exp(-5 * dt)); camera.fov = fov; camera.updateProjectionMatrix();
+  const tf = (keys.ShiftLeft || keys.ShiftRight || pad.lb || pad.a) && Math.abs(tank.speed) > 16 ? 76 : 66; fov = lerp(fov, tf, 1 - Math.exp(-5 * dt)); camera.fov = fov; camera.updateProjectionMatrix();
 }
 
 // ================= KAIJU MODELS =================
@@ -1041,7 +1050,7 @@ function kaijuCrush(k, dt, r) {
 function footstep(k) {
   const fx = k.pos.x, fz = k.pos.z;
   for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; smokes.spawn(fx + Math.cos(a) * 3 * k.s, .4, fz + Math.sin(a) * 3 * k.s, Math.cos(a) * 4, .6, Math.sin(a) * 4, 1.5 * k.s, '#b5a998', 1.6); }
-  shakeAt(k.pos, (k.type === 'crab' ? .12 : .28) * k.s, 70); sfx.stomp(vol(k) * (k.type === 'crab' ? .5 : 1));
+  shakeAt(k.pos, (k.type === 'crab' ? .12 : .28) * k.s, 70); sfx.stomp(vol(k) * (k.type === 'crab' ? .5 : 1)); { const v = clamp(1 - d2(k.pos.x, k.pos.z, tank.pos.x, tank.pos.z) / 60, 0, 1) * (k.type === 'crab' ? .5 : 1) * Math.min(k.s, 1.5); if (v > .08) rumble(v * .8, v * .3, 160); }
 }
 function shockwave(pos, r, dmg, src) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1, .25, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb040').multiplyScalar(1.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -1149,7 +1158,7 @@ function updSpawn(k, dt) {
   k.G.rotation.y = k.heading; P.body.position.y = Math.abs(Math.sin(k.t * 14)) * .35; P.legs.forEach((L, i) => { L.rotation.x = Math.sin(k.t * 16 + i * 1.6) * .7; });
 }
 function killKaiju(k) {
-  if (k.dying) return; k.dying = true; k.dt = 0; kills++; if (k.bar) { k.bar.remove(); k.bar = null; }
+  if (k.dying) return; k.dying = true; k.dt = 0; kills++; if (k.type === 'spawn') rumble(.2, .5, 90); else rumble(1, 1, k.boss ? 900 : 500); if (k.bar) { k.bar.remove(); k.bar = null; }
   if (k.parts.beam) { k.parts.beam.visible = false; if (k.beamSnd) k.beamSnd.stop(); }
   const c = k.spheres[0].c.clone();
   addScore(k.score, c, '+' + k.score + (k.type === 'spawn' ? '' : '  ' + k.name + ' DOWN!'), '#ffe14a');
@@ -1206,7 +1215,7 @@ function updateWaves(dt) {
   } else if (waveState === 'clear') { interT -= dt; if (interT <= 0) startWave(); }
 }
 function killTank() {
-  tank.dead = true; slowT = 1.2; timeScale = .3;
+  tank.dead = true; slowT = 1.2; timeScale = .3; rumble(1, 1, 1000);
   explode(_v5.set(tank.pos.x, 1.5, tank.pos.z), 9, 0, 'none'); burst(tank.pos, 40, { speed: 14, size: 2 });
   for (let i = 0; i < 30; i++) chunks.spawn(tank.pos.x, 2, tank.pos.z, rand(-10, 10), rand(6, 20), rand(-10, 10), rand(.4, 1.3), pick(['#55664c', '#23262b', '#ff9f1c']), 5);
   turret.position.y = 4; turret.rotation.z = .8; tankG.traverse(o => { if (o.material && o.material.color) { o.material = o.material.clone(); o.material.color.multiplyScalar(.3); } });
@@ -1317,23 +1326,92 @@ addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space' |
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseL = mouseR = false; });
 function lockPointer() { try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (e) { } }
-canvas.addEventListener('mousedown', e => { if (state !== 'play' || paused) return; if (!document.pointerLockElement) lockPointer(); if (e.button === 0) mouseL = true; if (e.button === 2) mouseR = true; });
+canvas.addEventListener('mousedown', e => { if (state !== 'play' || paused) return; setInputMode('kb'); if (!document.pointerLockElement) lockPointer(); if (e.button === 0) mouseL = true; if (e.button === 2) mouseR = true; });
 addEventListener('mouseup', e => { if (e.button === 0) mouseL = false; if (e.button === 2) mouseR = false; });
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('mousemove', e => { if (state !== 'play' || paused) return; camYaw -= e.movementX * .0023; camPitch = clamp(camPitch - e.movementY * .0023, -.55, .32); });
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) wasLocked = true; else if (wasLocked && state === 'play' && !paused && !tank.dead) pauseGame(); });
 function pauseGame() { paused = true; $('pause').style.display = 'flex'; mouseL = mouseR = false; if (document.pointerLockElement) document.exitPointerLock(); }
-function resume() { paused = false; $('pause').style.display = 'none'; lockPointer(); }
+function resume() { paused = false; $('pause').style.display = 'none'; if (inputMode !== 'pad') lockPointer(); }
 $('resumeBtn').onclick = resume;
 $('restartBtn').onclick = () => location.reload();
-function startGame() {
+function startGame(fromPad) {
   if (state !== 'title') return; initAudio(); if (AC && AC.state === 'suspended') AC.resume();
-  $('title').style.display = 'none'; $('hud').style.display = 'block'; state = 'play'; lockPointer();
+  $('title').style.display = 'none'; $('hud').style.display = 'block'; state = 'play'; if (fromPad !== true && inputMode !== 'pad') lockPointer();
   camYaw = tank.heading; tank.turretYaw = tank.heading;
   for (const c of civs) if (c.state === 1) c.state = 0;
   banner('怪獣警報', 'KAIJU ALERT — DEFEND HOSHIZORA-CHŌ', 2.5); setTimeout(() => startWave(), 2600);
 }
-$('startBtn').onclick = startGame;
+$('startBtn').onclick = () => startGame(false);
+// ================= GAMEPAD (v0.2) =================
+const VERSION = 'v0.2';
+const pad = { idx: -1, lx: 0, ly: 0, rx: 0, ry: 0, rt: 0, lt: 0, rb: false, lb: false, a: false, prev: [], connected: false };
+let inputMode = 'kb', rumbleT = 0, toastT = 0;
+const DZ = .15;
+function stickDZ(x, y) {
+  const m = Math.hypot(x, y); if (m < DZ) return [0, 0];
+  const n = Math.min((m - DZ) / (1 - DZ), 1), c = Math.pow(n, 1.6); return [x / m * c, y / m * c];
+}
+function getPads() { try { return navigator.getGamepads ? Array.from(navigator.getGamepads() || []) : []; } catch (e) { return []; } }
+function activePad() {
+  const ps = getPads(); if (pad.idx >= 0 && ps[pad.idx] && ps[pad.idx].connected !== false) return ps[pad.idx];
+  for (const p of ps) if (p && p.connected !== false) { pad.idx = p.index; return p; } return null;
+}
+function bval(b) { return !b ? 0 : typeof b === 'object' ? (b.value || (b.pressed ? 1 : 0)) : b; }
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.style.opacity = 1; toastT = 2.5; }
+function setInputMode(m) {
+  if (inputMode === m) return; inputMode = m; document.body.classList.toggle('padmode', m === 'pad');
+  $('help').innerHTML = m === 'pad' ? 'L-stick drive &middot; R-stick aim &middot; RT cannon &middot; LT/RB machine gun &middot; LB/A boost &middot; Y recenter &middot; Start pause' : 'WASD drive &middot; Mouse aim &middot; LMB/Space cannon &middot; RMB/E machine gun &middot; Shift boost &middot; P pause';
+  if (m === 'pad' && document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); }
+}
+function rumble(strong, weak, ms) {
+  if (rumbleT > 0 && strong < .6) return; const p = activePad(); if (!p) return;
+  const va = p.vibrationActuator; if (!va || typeof va.playEffect !== 'function') return;
+  try { const r = va.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: clamp(strong, 0, 1), weakMagnitude: clamp(weak, 0, 1) }); if (r && r.catch) r.catch(() => { }); rumbleT = .05; } catch (e) { }
+}
+addEventListener('gamepadconnected', e => { pad.idx = e.gamepad ? e.gamepad.index : -1; pad.connected = true; toast('🎮 Controller connected'); setInputMode('pad'); });
+addEventListener('gamepaddisconnected', e => { if (e.gamepad && e.gamepad.index === pad.idx) pad.idx = -1; if (!activePad()) { pad.connected = false; toast('Controller disconnected'); setInputMode('kb'); pad.rt = pad.lt = 0; pad.rb = pad.lb = pad.a = false; pad.lx = pad.ly = pad.rx = pad.ry = 0; } });
+addEventListener('keydown', () => setInputMode('kb'));
+addEventListener('mousedown', () => setInputMode('kb'));
+addEventListener('mousemove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 3) setInputMode('kb'); });
+function pollPad(dt) {
+  rumbleT -= dt; toastT -= dt; if (toastT <= 0) $('toast').style.opacity = 0;
+  const p = activePad();
+  if (!p) { pad.lx = pad.ly = pad.rx = pad.ry = pad.rt = pad.lt = 0; pad.rb = pad.lb = pad.a = false; return; }
+  if (!pad.connected) { pad.connected = true; toast('🎮 Controller connected'); }
+  const ax = p.axes || [], bt = p.buttons || [];
+  [pad.lx, pad.ly] = stickDZ(ax[0] || 0, ax[1] || 0); [pad.rx, pad.ry] = stickDZ(ax[2] || 0, ax[3] || 0);
+  pad.rt = bval(bt[7]); pad.lt = bval(bt[6]); pad.rb = bval(bt[5]) > .5; pad.lb = bval(bt[4]) > .5; pad.a = bval(bt[0]) > .5;
+  const down = i => bval(bt[i]) > .5, pressed = i => down(i) && !pad.prev[i];
+  let active = pad.lx || pad.ly || pad.rx || pad.ry || pad.rt > .2 || pad.lt > .2; for (let i = 0; i < bt.length; i++) if (down(i)) active = true;
+  if (active) setInputMode('pad');
+  if (state === 'title' && (pressed(0) || pressed(9))) startGame(true);
+  else if (state === 'over' && (pressed(0) || pressed(9))) location.reload();
+  else if (state === 'play' && !tank.dead) {
+    if (pressed(9)) { if (paused) resume(); else pauseGame(); }
+    else if (paused && pressed(0)) resume();
+    if (!paused) {
+      if (pressed(3)) { camYaw = tank.heading; camPitch = -.2; }
+      const ys = 2.8, ps = 1.7; camYaw -= pad.rx * ys * dt; camPitch = clamp(camPitch - pad.ry * ps * dt, -.55, .32);
+      if (inputMode === 'pad') aimAssist(dt);
+    }
+  }
+  for (let i = 0; i < bt.length; i++) pad.prev[i] = down(i);
+}
+function aimAssist(dt) {
+  const cp = camera.position, MAXA = .16; let best = null, bestA = MAXA, by = 0, bp = 0;
+  for (const k of kaijus) {
+    if (k.dying) continue;
+    for (const s of k.spheres) {
+      const dx = s.c.x - cp.x, dy = s.c.y - cp.y, dz = s.c.z - cp.z, hd = Math.hypot(dx, dz); if (hd < 3 || hd > 140) continue;
+      const yw = Math.atan2(dx, dz), pt = Math.atan2(dy, hd), ea = Math.abs(angDiff(yw, camYaw)), eb = Math.abs(pt - camPitch);
+      const ang = Math.hypot(ea, eb) - Math.atan(s.r / hd) * .5; if (ang < bestA) { bestA = ang; best = k; by = yw; bp = pt; }
+    }
+  }
+  if (!best) return;
+  const str = (1 - Math.max(bestA, 0) / MAXA) * 2.2 * dt * (Math.abs(pad.rx) + Math.abs(pad.ry) > .6 ? .4 : 1);
+  camYaw += angDiff(by, camYaw) * Math.min(str, .2); camPitch = clamp(camPitch + (bp - camPitch) * Math.min(str * .6, .15), -.55, .32);
+}
 // ================= MAIN LOOP =================
 for (let i = 0; i < 60; i++) spawnCiv();
 for (const h of holos) h.userData.ph = Math.random() * 10;
@@ -1341,6 +1419,7 @@ let last = performance.now(), titleT = 0, fpsAcc = 0, fpsN = 0, fps = 60;
 function frame(now) {
   requestAnimationFrame(frame);
   const rdt = Math.min((now - last) / 1000, .05); last = now; fpsAcc += rdt; fpsN++; if (fpsAcc > 1) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
+  pollPad(rdt);
   if (state === 'title') {
     titleT += rdt; const a = titleT * .06; camera.position.set(Math.cos(a) * 95, 42, Math.sin(a) * 95); camera.lookAt(0, 4, 0);
     updateCivs(rdt); updateWorld(rdt, titleT); syncTank(); placeSun(0, 0);
@@ -1355,7 +1434,7 @@ function frame(now) {
 }
 $('loading').style.display = 'none'; $('title').style.display = 'flex';
 requestAnimationFrame(frame);
-window.__game = { get state() { return state; }, tank, kaijus, buildings, civs, startGame, spawnKaiju, damageTank, setAim(y, p) { camYaw = y; camPitch = p; }, get score() { return score; }, get wave() { return wave; }, get fps() { return fps; }, renderer };
+window.__game = { get state() { return state; }, tank, kaijus, buildings, civs, startGame, spawnKaiju, damageTank, get paused() { return paused; }, get inputMode() { return inputMode; }, get camYaw() { return camYaw; }, version: VERSION, pad, setAim(y, p) { camYaw = y; camPitch = p; }, get score() { return score; }, get wave() { return wave; }, get fps() { return fps; }, renderer };
 </script>
 </body>
 </html>

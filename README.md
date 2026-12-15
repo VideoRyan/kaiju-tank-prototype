@@ -1,7 +1,7 @@
-# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.2
+# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.3 (mobile)
 
 A third-person tank vs. kaiju browser game set in a procedurally generated Japanese small town with near-future touches.
-It is a single self-contained `index.html` built on Three.js r160. There are no other assets: all textures, signs and sounds are generated in code.
+It is one codebase, a single `index.html` built on Three.js r160, that plays on **desktop (keyboard + mouse), controllers (Gamepad API) and phones/tablets (touch)**. There are no image or sound assets: all textures, signs and sounds are generated in code. The only extra files are small PWA helpers (manifest, service worker, SVG icons).
 
 Location: `/home/box/games/kaiju-tank-prototype/` (a copy is also kept at `/workspace/games/kaiju-tank/`).
 
@@ -17,7 +17,9 @@ cd /home/box/games/kaiju-tank-prototype && python3 -m http.server 8000
 **Option B:** double-click / open `index.html` directly (file://). Browsers block local module imports over file://,
 so the game automatically falls back to loading Three.js from the unpkg CDN (needs internet).
 
-Click **DEPLOY** (or press **A / ✕ / Start** on a controller). With keyboard and mouse, click in the game to lock the mouse; on a controller no pointer lock is needed. Press P / Esc / Start to pause.
+**Option C (phone / tablet):** see [Playing on a phone](#playing-on-a-phone) below.
+
+Click **DEPLOY** (or press **A / ✕ / Start** on a controller, or tap it on a touch screen). With keyboard and mouse, click in the game to lock the mouse; on a controller no pointer lock is needed. Press P / Esc / Start to pause.
 
 ## Controls
 
@@ -49,6 +51,41 @@ Plug in or pair a controller and press any button; a "🎮 Controller connected"
 
 Rumble (dual-rumble) fires on the cannon, when you take damage, on nearby kaiju stomps, on kaiju kills and when the tank is destroyed, if the browser and controller support it. Keyboard and mouse keep working at the same time.
 
+### Touch (phones and tablets, landscape)
+
+The touch layer only appears on touch devices (`pointer: coarse` / touch points). All three input methods feed one shared control state, so you can switch between them at any time; hints and the title-screen table follow your last input.
+
+| Touch | Action |
+|---|---|
+| Left ~40% of the screen: put a thumb down anywhere | Floating virtual joystick appears under your thumb. Up / down = drive forward / reverse (analog), left / right = rotate hull |
+| Right side: drag | Aim turret + camera (gentle aim assist pulls toward a kaiju near the crosshair, weaker while you swipe fast) |
+| Right side: quick tap | Fire main cannon |
+| **FIRE** (big magenta button) | Hold to fire the cannon; you can also drag on it to aim while firing |
+| **MG** (yellow) | Hold for the machine gun; also drag-to-aim |
+| **BOOST** (cyan) | Toggle boost on/off (switches itself off after 1.5 s of not driving) |
+| ⟲ | Recenter camera behind the tank |
+| ❚❚ (top) | Pause (pause menu has the graphics toggle) |
+| ⛶ (top) | Toggle fullscreen |
+
+Multi-touch is supported: drive with the left thumb while aiming and holding FIRE / MG with the right. Hits vibrate the phone (`navigator.vibrate`, Android only). Page scrolling, pinch-zoom, double-tap zoom and long-press menus are blocked during play.
+
+## Playing on a phone
+
+1. The game must be reachable from the phone:
+   - **GitHub Pages** (Settings → Pages → deploy from `main`, root) gives an `https://` URL. Pages on a private repo needs a paid plan, otherwise make the repo public. HTTPS is the best option: fullscreen, landscape lock, the service worker / "Add to Home Screen" and Bluetooth controllers all work.
+   - **Same Wi-Fi:** run `python3 -m http.server 8000 --bind 0.0.0.0` on your computer and open `http://<computer-LAN-IP>:8000` on the phone. Touch controls work, but plain-http LAN pages are not a secure context, so controllers, the service worker and (on some browsers) fullscreen are unavailable.
+2. Hold the phone **sideways**. In portrait a "Rotate to landscape" screen appears and the game pauses.
+3. Tap **DEPLOY**: the game tries to go fullscreen and lock landscape (Android Chrome). The first tap also unlocks audio. Use the **⛶ Fullscreen** button on the title screen or the ⛶ HUD button any time.
+4. Optional: Chrome menu → *Add to Home screen* / *Install app* (or Safari Share → *Add to Home Screen*) to launch it fullscreen like an app.
+5. **Bluetooth controllers on phones:** pair an Xbox / PlayStation pad with the phone, open the game over https (or localhost), press a button: the controller works exactly as on desktop and touch buttons hide their hints in favour of controller hints.
+
+### Graphics quality
+
+- Phones and tablets start on **LOW** automatically; desktops on **HIGH**.
+- Switch from the title screen ("Graphics: … (tap to switch)") or the pause menu. The choice is remembered (localStorage); switching restarts the game.
+- Force a preset with the URL: `index.html?quality=low` or `index.html?quality=high`.
+- LOW = render scale 1.25×, 1024 shadow map updated every other frame with cheaper filtering, tighter shadow range, closer fog, distance-culled buildings, fewer civilians / cars / drones, smaller particle and decal pools, less debris. Gameplay is identical.
+
 ## Gameplay
 
 - **Waves** of kaiju with rising difficulty. A boss wave arrives every 4th wave.
@@ -67,7 +104,10 @@ Rumble (dual-rumble) fires on the cannon, when you take damage, on nearby kaiju 
 
 ## Files
 
-- `index.html`: the whole game (HTML + CSS + JS module)
+- `index.html`: the whole game (HTML + CSS + JS module), including the input layer for keyboard/mouse, gamepad and touch
+- `manifest.webmanifest`: PWA manifest (fullscreen, landscape)
+- `sw.js`: service worker (network-first with offline fallback; only registers over http(s), skipped on file:// or with `?nosw`)
+- `icons/icon.svg`, `icons/icon-maskable.svg`: app icons (SVG)
 - `vendor/three.module.js`: Three.js r160, bundled for offline use
 - `screenshots-test/`: screenshots from the automated headless test runs (`08-gamepad.png` is from the mocked-controller test)
 
@@ -77,10 +117,24 @@ Rumble (dual-rumble) fires on the cannon, when you take damage, on nearby kaiju 
 - Civilian pathing is simple steering plus wall sliding, so the odd civilian can get stuck on a corner.
 - Kaiju walk straight through buildings (by design, they crush them). Spawnlings slide around buildings.
 - About 1000 draw calls at peak. A dedicated GPU or a recent integrated GPU should run it smoothly. For more speed, lower `setPixelRatio` or turn off `renderer.shadowMap.enabled` near the top of the script.
+- Touch: no button remapping or sensitivity slider yet. Boost is a toggle (two thumbs are already busy). iPhones/iPads have no Fullscreen API for pages and can't lock orientation, so on iOS use *Add to Home Screen* for a full-screen launch and hold the phone sideways. `navigator.vibrate` does not exist on iOS.
+- Icons are SVG only. Android/Chrome uses them fine; iOS ignores SVG apple-touch-icons, so the home-screen icon on iOS is a page snapshot.
+- Phone performance depends on the GPU: LOW should be playable on mid-range 2021+ phones, but busy boss fights with many collapsing buildings can still dip. Use `?quality=low` if a tablet picks HIGH.
 - No save or settings menu yet. Controller button remapping, sensitivity options and aim-assist strength aren't configurable yet. Rumble depends on browser support (Chrome/Edge support it; Firefox and Safari mostly don't).
 - The Gamepad API generally needs a secure context. http://localhost and file:// are fine; a plain-http LAN IP may not expose controllers.
 
 ## Changelog
+
+### v0.3 (2026-12-14) — mobile
+- One codebase for desktop, controller and touch: a new input abstraction layer merges keyboard/mouse, gamepad and touch into one control state (move, turn, boost, cannon, MG, look).
+- Touch controls (only on touch devices): floating left joystick, drag-to-aim on the right with gentle aim assist, tap-to-fire, big FIRE / MG / BOOST buttons, recenter, pause and fullscreen buttons. Full multi-touch, safe-area (notch) aware layout; scrolling, zoom and long-press menus are blocked.
+- Adaptive hints and title-screen controls table for keyboard / controller / touch.
+- Landscape: "Rotate to landscape" overlay (auto-pauses in portrait), fullscreen + `screen.orientation.lock('landscape')` on DEPLOY, fullscreen buttons on the title screen and HUD.
+- Graphics presets: automatic LOW on mobile, manual toggle (title + pause menu, remembered), `?quality=low|high` URL parameter.
+- Audio unlocks on the first tap and suspends/resumes when the tab is hidden/shown (game auto-pauses when hidden).
+- PWA: mobile meta tags, web manifest, SVG icons, service worker (http(s) only). Bluetooth controllers work on mobile Chrome over https.
+- HUD FPS counter now measures real frame time (was capped by the 50 ms simulation step).
+
 
 ### v0.2 (2026-12-14)
 - Controller support through the browser Gamepad API (standard mapping): analog drive and turn, right-stick aim with deadzone and response curve, RT cannon, LT/RB machine gun, LB/A boost, Y recenter, Start pause.

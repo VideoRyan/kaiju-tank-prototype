@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1d55"/><stop offset=".55" stop-color="#a8457a"/><stop offset="1" stop-color="#f08a6a"/></linearGradient></defs>
+  <rect width="512" height="512" rx="96" fill="url(#g)"/>
+  <g transform="translate(0 0) scale(1)">
+    <circle cx="350" cy="150" r="70" fill="#ffd27a" opacity=".9"/>
+    <path d="M0 330 L60 300 L60 250 L110 250 L110 290 L150 280 L150 220 L210 220 L210 300 L260 290 L260 240 L300 240 L300 300 L512 330 L512 512 L0 512Z" fill="#3d2c60"/>
+    <!-- kaiju -->
+    <path d="M300 340 C300 260 320 205 360 185 C372 150 400 132 432 140 C462 148 470 175 452 190 L470 205 L440 212 C430 230 428 250 440 275 C460 300 470 330 470 360 L492 420 L300 420Z" fill="#4f7a46"/>
+    <path d="M338 210 l-22 -26 l30 8 z M352 192 l-16 -32 l30 18 z M372 178 l-6 -34 l24 24 z" fill="#7ff"/>
+    <circle cx="440" cy="160" r="7" fill="#ffee55"/>
+    <path d="M430 186 L460 200 L436 206Z" fill="#fff"/>
+    <!-- beam -->
+    <path d="M300 300 L80 360 L84 376 L304 316Z" fill="#5cd0ff" opacity=".0"/>
+    <!-- tank -->
+    <rect x="40" y="380" width="250" height="56" rx="14" fill="#23262b"/>
+    <rect x="52" y="346" width="226" height="42" rx="8" fill="#55664c"/>
+    <rect x="110" y="314" width="110" height="40" rx="8" fill="#55664c"/>
+    <rect x="215" y="326" width="120" height="14" rx="6" fill="#23262b" transform="rotate(-12 215 333)"/>
+    <rect x="60" y="364" width="210" height="6" fill="#28f0ff"/>
+    <circle cx="80" cy="408" r="14" fill="#3a3e45"/><circle cx="130" cy="408" r="14" fill="#3a3e45"/><circle cx="180" cy="408" r="14" fill="#3a3e45"/><circle cx="230" cy="408" r="14" fill="#3a3e45"/>
+    <circle cx="352" cy="300" r="20" fill="#ffb040" opacity=".9"/><circle cx="352" cy="300" r="10" fill="#fff6c0"/>
+    <text x="256" y="490" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="54" text-anchor="middle" fill="#fff" stroke="#ff2bd6" stroke-width="3">怪獣戦車</text>
+  </g>
+</svg>

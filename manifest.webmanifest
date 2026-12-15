@@ -1,0 +1,28 @@
+{
+  "name": "Kaiju Tank — Neo-Shōwa 2049",
+  "short_name": "Kaiju Tank",
+  "description": "Drive an experimental tank through a Japanese small town and blow up kaiju. Browser prototype with keyboard/mouse, controller and touch controls.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#120c1c",
+  "theme_color": "#120c1c",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

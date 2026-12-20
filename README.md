@@ -1,4 +1,4 @@
-# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.4 (SAM site)
+# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.5 (Cinematic monster intros)
 
 A third-person tank vs. kaiju browser game set in a procedurally generated Japanese small town with near-future touches.
 It is one codebase, a single `index.html` built on Three.js r160, that plays on **desktop (keyboard + mouse), controllers (Gamepad API) and phones/tablets (touch)**. There are no image or sound assets: all textures, signs and sounds are generated in code. The only extra files are small PWA helpers (manifest, service worker, SVG icons).
@@ -90,12 +90,12 @@ Multi-touch is supported: drive with the left thumb while aiming and holding FIR
 ## Gameplay
 
 - **Waves** of kaiju with rising difficulty. A boss wave arrives every 4th wave.
-  - **GOJIRAPTOR** (big lizard): tail-spin swipe that knocks you back, plus a charged atomic breath beam that sweeps toward you. Strafe out of it!
+  - **BAKURYŪ** (big lizard): tail-spin swipe that knocks you back, plus a charged atomic breath beam that sweeps toward you. Strafe out of it!
   - **KANI-DAIŌ** (giant crab): leaps and slams down with a shockwave, and charges at you sideways.
-  - **MOSU-NEON** (flying moth): circles overhead at 16–22 m. Before each spore-bomb run it screeches and **swoops down to ~9 m**; that's your window for cannon and MG. The MG has a light flak assist that snaps onto a flyer within ~6° of the crosshair.
+  - **NEON-YAGA** (flying moth): circles overhead at 16–22 m. Before each spore-bomb run it screeches and **swoops down to ~9 m**; that's your window for cannon and MG. The MG has a light flak assist that snaps onto a flyer within ~6° of the crosshair.
 - **🚀 SAM SITE (anti-air):** whenever a flying kaiju is alive, a SAM launcher truck rises out of a hatch on a nearby street. It has a cyan light beam, a ▲ icon on the minimap and an on-screen ▲ SAM marker with distance (it points to the edge of the screen when the site is off-screen). **Drive the tank into its ground ring** and hold position for ~1.2 s (lock-on ring + beeps). It fires a homing missile with a smoke trail that **instantly kills the nearest flyer** (+500 SAM bonus on top of the kill score, big explosion, slow-mo, “SPLASH ONE!”). Then it reloads for 9 s (orange ring/marker) and fires again at the next flyer if you stay in the ring. Kaiju trample it and moths sometimes bomb it; if it's destroyed, a new site deploys elsewhere ~6 s later. Once the skies are clear it stands down. No button needed, so it works the same on keyboard, controller and touch.
   - **SPAWNLINGS**: fast little critters that eat civilians and nibble your tank. Run them over for a SPLAT bonus.
-  - **KING OMEGA-ZILLA** (boss): a huge red lizard with a red beam and a boss health bar.
+  - **RYŪŌ OMEGA** (boss): a huge red lizard with a red beam and a boss health bar.
 - **Destruction:** every building has HP. Tank shells, ramming, kaiju stomps, tail swipes, beams and shockwaves damage buildings. They smoke and burn, then collapse with debris, a dust cloud and rubble. Utility poles (with their wires), vending machines, parked cars (they explode and chain-react), trees and delivery drones can all be destroyed.
 - **Civilians** wander the sidewalks and panic when kaiju or explosions are near. They run for the four green **避難所 SHELTER** beacons. Saved = +50. They can be squashed by kaiju, debris, explosions, your machine gun or your treads (gore splats). Killing one yourself costs −100.
 - **Scoring:** kaiju kills (50 to 5000), +25 per building you wreck, +5 per prop, a wave-clear bonus, and civilian saves and penalties.
@@ -127,8 +127,22 @@ Multi-touch is supported: drive with the left thumb while aiming and holding FIR
 
 ## Changelog
 
+### v0.5 (2026-12-20) — Cinematic monster intros
+- **Every wave opens with a 3.4–4.0 s tokusatsu-style intro** for the arriving kaiju: letterbox bars, a title card (wave number, original name + Japanese name, epithet, threat class, height/mass, signature attack), a procedural WebAudio roar, stinger and air-raid siren, and per-monster camera choreography:
+  - **KANI-DAIŌ 蟹大王** (crab, *Armored Tyrant of the Tidal Flats*, class B): low orbit while it rears up and snaps its claws, then a snap-zoom.
+  - **BAKURYŪ 爆竜** (lizard, *The Blast Dragon from the Deep Trench*, class A): ground-level push-in that tilts up to the roaring head; footstep shakes and a glowing spine.
+  - **NEON-YAGA 夜蛾ネオン** (moth, *Phosphor Moth of the Midnight Sky*, class B+ · AERIAL): low street camera tracking its swoop across the skyline with wing flaps and phosphor sparkles.
+  - **RYŪŌ OMEGA 竜王オメガ** (boss, *The Crimson Dragon King Awakens*, class S — CATASTROPHIC): high crane shot that descends to street level for the roar.
+  - Waves with several big kaiju get a wide crane shot and a “+N more incoming” line.
+- The featured kaiju enters at the end of a street, and the camera lifts automatically, so buildings don't block its face.
+- **Skip:** Space / Enter / Esc / click, gamepad A / B / Start, or tap. The prompt matches your input device. There is a 0.35 s grace period, and held keys or buttons don't skip by accident.
+- **Safety:** during the intro your tank can't take damage. Enemy attacks, projectiles and movement freeze, and wave, SAM and boost timers pause. HUD and touch controls are hidden. Afterwards the camera eases back behind the tank over 0.7 s, inputs are cleared (no stuck keys, sticks or pointer lock), and the camera is already facing the new monster.
+- **Mute:** press **M** or use the pause-menu **Sound** button (saved between sessions). Intro audio follows mute and the browser's audio-unlock rules.
+- Kaiju renamed to original names: BAKURYŪ (lizard), NEON-YAGA (moth), RYŪŌ OMEGA (boss).
+- Service-worker cache bumped to `kaiju-tank-v0.5`.
+
 ### v0.4 (2026-12-15) — SAM site
-- **Bug fix (unreachable moth):** the aim pitch was clamped to +0.32 rad (~18°) and the camera sat near street level behind the tank, so the aim ray topped out at ~15 m height at 45 m range, while MOSU-NEON hovered at 18–26 m on a 32 m orbit around you with a single small body hitbox. It was effectively impossible to hit (0% of frames reachable in the automated test).
+- **Bug fix (unreachable moth):** the aim pitch was clamped to +0.32 rad (~18°) and the camera sat near street level behind the tank, so the aim ray topped out at ~15 m height at 45 m range, while NEON-YAGA hovered at 18–26 m on a 32 m orbit around you with a single small body hitbox. It was effectively impossible to hit (0% of frames reachable in the automated test).
   - Max aim pitch raised to +0.8 rad (~46°); when you aim up, the camera rises above the turret instead of sinking into the street. Barrel elevation follows.
   - The moth now cruises a bit lower (16–22 m, 30 m orbit) and swoops to ~9 m for every spore-bomb run (with a screech as a warning).
   - Moth wings now have hitboxes; the MG gets a light flak assist against flyers.

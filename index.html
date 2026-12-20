@@ -103,6 +103,33 @@ button.mini{font-size:12px;padding:6px 12px;letter-spacing:1px;border-width:1px;
 #samlock .bg{stroke:rgba(43,243,255,.2)}
 #samlock .fg{stroke:#2bf3ff;stroke-dasharray:213.6;stroke-dashoffset:213.6}
 @media (max-height:520px){#samlock{top:calc(50% - 105px)}#samlock svg{width:60px;height:60px}}
+#cine{position:fixed;inset:0;pointer-events:none;z-index:15;display:none}
+#cine .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%);opacity:0;transition:opacity .5s}
+#cine.on .vig{opacity:1}
+#cine .lb{position:absolute;left:0;right:0;height:12vh;background:#000;transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;padding:0 4vw;box-sizing:border-box}
+#cine .top{top:0;transform:translateY(-101%)}
+#cine .bot{bottom:0;transform:translateY(101%);justify-content:flex-end}
+#cine.on .top,#cine.on .bot{transform:none}
+#cine .lbt{color:#ffd23f;font-weight:800;letter-spacing:.22em;font-size:clamp(10px,1.5vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cine .skip{color:#e8e8e8;letter-spacing:.18em;animation:cinepulse 1.2s infinite}
+@keyframes cinepulse{50%{opacity:.45}}
+#cineCard{position:absolute;left:5vw;bottom:calc(12vh + 3.5vh);max-width:min(70vw,780px);transform:translateX(-40px) skewX(-4deg);opacity:0;transition:opacity .4s,transform .45s cubic-bezier(.2,.8,.2,1);border-left:6px solid #ff2b4a;padding:1.2vh 2vw 1.2vh 1.6vw;background:linear-gradient(90deg,rgba(10,4,16,.82),rgba(10,4,16,.55) 70%,rgba(10,4,16,0));text-shadow:0 2px 8px #000}
+#cineCard.show{opacity:1;transform:none}
+#cineCard .tag{display:inline-block;background:#ff2b4a;color:#fff;font-weight:900;letter-spacing:.18em;font-size:clamp(9px,1.2vw,13px);padding:2px 10px;transform:skewX(-12deg);text-shadow:none}
+#cineCard .jp{font-family:"Noto Sans CJK JP","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:clamp(15px,3vw,34px);color:#ffd23f;font-weight:900;letter-spacing:.18em;margin-top:.7vh}
+#cineCard .nm{font-size:clamp(30px,6.6vw,86px);font-weight:900;letter-spacing:.05em;line-height:1.02;color:#fff;font-style:italic;text-shadow:3px 3px 0 #ff2b4a,0 0 26px rgba(255,43,74,.55)}
+#cineCard .ep{font-size:clamp(11px,1.7vw,20px);color:#bdf6ff;letter-spacing:.1em;margin-top:.5vh;font-style:italic}
+#cineCard .stats{display:flex;flex-wrap:wrap;gap:.3vh 1.8vw;margin-top:.9vh;font-size:clamp(9px,1.25vw,14px);letter-spacing:.1em;color:#c8c8d0}
+#cineCard .stats b{color:#fff}
+#cineCard .stats .thr b{color:#ff5a6e}
+#cineCard .more{margin-top:.6vh;color:#2bf3ff;font-weight:800;font-size:clamp(9px,1.25vw,13px);letter-spacing:.14em}
+#cineCard .more:empty{display:none}
+#cineFlash{position:absolute;inset:0;background:#fff;opacity:0}
+#hud{transition:opacity .45s}
+body.cine #hud{opacity:0}
+body.cine #toast{opacity:0!important}
+body.cine .ver{opacity:0}
+@media (max-height:520px){#cine .lb{height:13vh}#cineCard{bottom:calc(13vh + 2vh);max-width:78vw}}
 </style>
 </head>
 <body>
@@ -158,10 +185,13 @@ button.mini{font-size:12px;padding:6px 12px;letter-spacing:1px;border-width:1px;
  <div class="opts"><button class="mini" id="fsBtn">&#x26F6; Fullscreen</button><button class="mini" id="qualityBtn">Graphics</button></div>
  <div class="small">Green crates repair your tank. Every 4th wave brings something BIG.</div>
 </div></div>
-<div id="pause" class="overlay" style="display:none"><div class="card"><h1>PAUSED</h1><p>Take a breath. The kaiju will wait.</p><button id="resumeBtn">RESUME</button><div class="small">🎮 Start or A to resume</div><div class="opts"><button class="mini" id="qualityBtn2">Graphics</button></div><div class="small">Switching graphics restarts the game.</div></div></div>
+<div id="pause" class="overlay" style="display:none"><div class="card"><h1>PAUSED</h1><p>Take a breath. The kaiju will wait.</p><button id="resumeBtn">RESUME</button><div class="small">🎮 Start or A to resume</div><div class="opts"><button class="mini" id="qualityBtn2">Graphics</button><button class="mini" id="muteBtn">Sound: ON (M)</button></div><div class="small">Switching graphics restarts the game.</div></div></div>
 <div id="over" class="overlay" style="display:none"><div class="card"><h1>TANK DESTROYED<small>THE CITY MOURNS</small></h1><table id="stats"></table><button id="restartBtn">REDEPLOY</button><div class="small">🎮 A / Start to redeploy</div></div></div>
+<div id="cine"><div class="vig"></div><div class="lb top"><div class="lbt" id="cineTop"></div></div><div class="lb bot"><div class="lbt skip" id="cineSkip"></div></div>
+ <div id="cineCard"><div class="tag" id="cineTag"></div><div class="jp" id="cineJp"></div><div class="nm" id="cineName"></div><div class="ep" id="cineEp"></div><div class="stats" id="cineStats"></div><div class="more" id="cineMore"></div></div>
+ <div id="cineFlash"></div></div>
 <div id="toast"></div>
-<div class="ver">KAIJU TANK v0.4</div>
+<div class="ver">KAIJU TANK v0.5</div>
 <div id="rotate" class="overlay" style="display:none"><div class="card"><div class="ico">📱</div><h1 style="font-size:28px">Rotate to landscape</h1><p style="display:block">Kaiju Tank plays sideways. Turn your phone.</p></div></div>
 <div id="loading">Loading Three.js&hellip;</div>
 <script type="module">
@@ -433,11 +463,13 @@ let flashI = 0;
 function flash(p, color, intensity, dur) { const f = flashes[flashI]; flashI = (flashI + 1) % flashes.length; f.l.position.copy(p); f.l.position.y += 2; f.l.color.set(color); f.i0 = intensity; f.t = f.d = dur; f.l.intensity = intensity; }
 
 // ================= AUDIO =================
-let AC = null, master, noiseBuf;
+let AC = null, master, noiseBuf, MUTED = lsGet('kaijuMute') === '1';
+function applyMute() { if (master) master.gain.value = MUTED ? 0 : .5; const b = document.getElementById('muteBtn'); if (b) b.textContent = 'Sound: ' + (MUTED ? 'OFF' : 'ON') + ' (M)'; }
+function toggleMute() { MUTED = !MUTED; lsSet('kaijuMute', MUTED ? '1' : '0'); applyMute(); }
 function initAudio() {
   if (AC) return;
   try {
-    AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .5;
+    AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = MUTED ? 0 : .5;
     const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; master.connect(comp); comp.connect(AC.destination);
     noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   } catch (e) { AC = null; }
@@ -782,7 +814,7 @@ function killCiv(i, src, dx, dz) {
   if (src === 'player') addScore(-100, p, '-100 CIVILIAN', '#ff4a4a');
 }
 function damageTank(a) {
-  if (tank.dead || state !== 'play' || !(a > 0)) return; tank.hp -= a; tank.lastHit = gameTime; addTrauma(clamp(a / 40, .08, .5)); vignT = .6; sfx.metal(); if (a >= 2) rumble(clamp(a / 25, .3, 1), .6, clamp(a * 12, 120, 450));
+  if (cine || tank.dead || state !== 'play' || !(a > 0)) return; tank.hp -= a; tank.lastHit = gameTime; addTrauma(clamp(a / 40, .08, .5)); vignT = .6; sfx.metal(); if (a >= 2) rumble(clamp(a / 25, .3, 1), .6, clamp(a * 12, 120, 450));
   if (tank.hp <= 0) { tank.hp = 0; killTank(); }
 }
 let vignT = 0;
@@ -1091,14 +1123,14 @@ function makeSpawn() {
   return { G, mats: [sk, eyeM], parts: { body, legs }, spheres: [{ o: new V3(0, 1.2, 0), r: 1.35 }], skin: '#5a2a7a', blood: '#9dff3a' };
 }
 const KDEF = {
-  lizard: { make: () => makeLizard(1.35, false), hp: 650, radius: 6, speed: 4.2, score: 1000, name: 'GOJIRAPTOR', bar: 110, lust: .55 },
-  boss: { make: () => makeLizard(2.1, true), hp: 2400, radius: 9.5, speed: 3.6, score: 5000, name: 'KING OMEGA-ZILLA', bar: 0, lust: .35 },
+  lizard: { make: () => makeLizard(1.35, false), hp: 650, radius: 6, speed: 4.2, score: 1000, name: 'BAKURYŪ', bar: 110, lust: .55 },
+  boss: { make: () => makeLizard(2.1, true), hp: 2400, radius: 9.5, speed: 3.6, score: 5000, name: 'RYŪŌ OMEGA', bar: 0, lust: .35 },
   crab: { make: makeCrab, hp: 380, radius: 6, speed: 6.2, score: 600, name: 'KANI-DAIŌ', bar: 90, lust: .45 },
-  moth: { make: makeMoth, hp: 160, radius: 0, speed: 14, score: 400, name: 'MOSU-NEON', bar: 70, lust: 0 },
+  moth: { make: makeMoth, hp: 160, radius: 0, speed: 14, score: 400, name: 'NEON-YAGA', bar: 70, lust: 0 },
   spawn: { make: makeSpawn, hp: 28, radius: 0, speed: 10.5, score: 50, name: 'SPAWNLING', bar: 34, lust: 0 }
 };
 const barsEl = $('bars');
-function spawnKaiju(type) {
+function spawnKaiju(type, quiet) {
   const D = KDEF[type], m = D.make(), hs = 1 + .14 * (wave - 1);
   const ang = rand(0, Math.PI * 2), R = type === 'spawn' ? 122 : 132, x = Math.cos(ang) * R, z = Math.sin(ang) * R;
   const k = Object.assign(m, { type, name: D.name, hp: D.hp * hs, maxHp: D.hp * hs, radius: D.radius, speed: D.speed * (1 + .03 * (wave - 1)), score: D.score, cityLust: D.lust, pos: m.G.position, heading: Math.atan2(-x, -z), t: rand(0, 10), flash: 0, flashOn: false, state: 'walk', st: 0, cdA: rand(2, 5), cdB: rand(4, 8), target: { tank: true }, retarget: rand(1, 3), dying: false, dt: 0, walk: 0, lastSw: 1, flying: type === 'moth', orbit: rand(0, 6), boss: type === 'boss', s: type === 'boss' ? 2.1 : type === 'lizard' ? 1.35 : 1, beamAim: new V3(), bite: 0 });
@@ -1106,7 +1138,7 @@ function spawnKaiju(type) {
   k.pos.set(x, k.flying ? 24 : 0, z); k.G.rotation.y = k.heading; scene.add(k.G);
   if (D.bar) { const el = document.createElement('div'); el.className = 'khp'; el.style.width = D.bar + 'px'; el.innerHTML = '<b></b>'; barsEl.appendChild(el); k.bar = el; k.barFill = el.firstChild; }
   kaijus.push(k);
-  if (type !== 'spawn') { sfx.roar(type === 'boss' ? .6 : type === 'crab' ? 1.3 : type === 'moth' ? 2 : 1, .5); }
+  if (type !== 'spawn' && !quiet) { sfx.roar(type === 'boss' ? .6 : type === 'crab' ? 1.3 : type === 'moth' ? 2 : 1, .5); }
   return k;
 }
 
@@ -1470,6 +1502,170 @@ function updateSamHUD() {
   lk.style.display = show ? 'block' : 'none';
   if (show) $('samlockfg').style.strokeDashoffset = (SAM_C * (1 - clamp(sam.lockT / SAM_LOCK, 0, 1))).toFixed(1);
 }
+// ================= CINEMATIC KAIJU INTROS (v0.5) =================
+// Every wave opens with a ~3.4-4 s tokusatsu-style shot of the arriving headline kaiju: letterbox bars, a title card and a
+// per-archetype camera move. The featured kaiju spawns at the end of a straight street, so the camera can sit on the road
+// with a clear sightline; a line-of-sight check lifts the camera over any building that would still block the face.
+// While it plays: tank invulnerable, AI/projectiles/waves/SAM timers frozen, input swallowed. Skip with Space/Enter/Esc/click,
+// A/B/Start or a tap (after a short grace window so a held button from the last wave can't skip it).
+const KINFO = {
+  crab: { jp: '蟹大王', des: 'KJ-01', ep: 'Armored Tyrant of the Tidal Flats', thr: 'B', hgt: '10 m \u00B7 420 t', sig: 'Leaping shockwave slam', arch: 'charger', dur: 3.4 },
+  lizard: { jp: '爆竜', des: 'KJ-02', ep: 'The Blast Dragon from the Deep Trench', thr: 'A', hgt: '21 m \u00B7 9,000 t', sig: 'Plasma breath beam \u00B7 tail sweep', arch: 'stomper', dur: 3.6 },
+  moth: { jp: '夜蛾ネオン', des: 'KJ-03', ep: 'Phosphor Moth of the Midnight Sky', thr: 'B+ \u00B7 AERIAL', hgt: 'Wingspan 19 m', sig: 'Spore-bomb dive', arch: 'flyer', dur: 3.8 },
+  boss: { jp: '竜王オメガ', des: 'KJ-\u03A9', ep: 'The Crimson Dragon King Awakens', thr: 'S \u2014 CATASTROPHIC', hgt: '33 m \u00B7 40,000 t', sig: 'Crimson annihilation beam', arch: 'boss', dur: 4.0 }
+};
+const CINE_GRACE = .35;
+let cine = null, cineBlend = null, cineLast = -1e9, cineSpotPrev = null;
+const _cv1 = new V3(), _cv2 = new V3(), _cv3 = new V3(), _cv4 = new V3(), _cv5 = new V3(), _cq = new THREE.Quaternion();
+const sm01 = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const seg = (u, a, b) => sm01((u - a) / (b - a));
+Object.assign(sfx, {
+  stinger(kind) { // tokusatsu brass hit + sub drop
+    const base = kind === 'boss' ? 41 : kind === 'flyer' ? 98 : kind === 'charger' ? 62 : 55;
+    [1, 1.5, 2, 3].forEach((m, i) => sTone('sawtooth', base * m, base * m * .985, 1.5, .08 - i * .014, .02));
+    sTone('sine', base * 1.01, base * .5, 1.8, .55); sNoise(.6, 3200, 160, .35);
+  },
+  whoosh() { sNoise(1.3, 260, 3800, .4, 'bandpass', 1.3); sNoise(.9, 4000, 500, .15, 'highpass'); },
+  shimmer() { [1568, 2093, 2637].forEach((f, i) => setTimeout(() => sTone('triangle', f, f * 1.01, .5, .045), i * 70)); },
+  sirenShort() { for (let i = 0; i < 2; i++) setTimeout(() => sTone('sawtooth', i % 2 ? 660 : 880, i % 2 ? 640 : 860, .42, .06, .05), i * 420); }
+});
+function introSpot() {
+  let best = null, bs = -1e9;
+  for (const r of ROADS) for (const axis of ['x', 'z']) for (const sg of [-1, 1]) {
+    if (axis === 'z' && r === MAGLEV_Z) continue;
+    const x = axis === 'x' ? r : sg * 122, z = axis === 'x' ? sg * 122 : r;
+    const d = d2(x, z, tank.pos.x, tank.pos.z);
+    let sc = rand(0, 30) + (d > 75 ? 60 : d / 2) - (Math.abs(r) === 112 ? 10 : 0);
+    if (cineSpotPrev && d2(x, z, cineSpotPrev.x, cineSpotPrev.z) < 40) sc -= 40;
+    if (sc > bs) { bs = sc; best = { x, z, fx: axis === 'x' ? 0 : -sg, fz: axis === 'x' ? -sg : 0 }; }
+  }
+  cineSpotPrev = best; return best;
+}
+function losBlocked(a, b) {
+  _cv4.copy(b).sub(a); const L = _cv4.length(); if (L < .01) return false; _cv4.divideScalar(L);
+  for (const bd of buildings) { if (!bd.solid) continue; const t = rayBox(a, _cv4, bd.box, L); if (t >= 0) return true; }
+  return false;
+}
+function skipText() { return inputMode === 'pad' ? 'A / START to skip' : inputMode === 'touch' ? 'TAP to skip' : 'SPACE / CLICK to skip'; }
+function startCine(k, o) {
+  const I = KINFO[k.type] || KINFO.crab, spot = introSpot();
+  const arch = o.multi && k.type !== 'moth' ? 'wide' : I.arch;
+  k.pos.set(spot.x, 0, spot.z); k.heading = Math.atan2(spot.fx, spot.fz); k.G.rotation.set(0, k.heading, 0);
+  const c = cine = { k, I, arch, t: 0, dur: I.dur + (arch === 'wide' ? .2 : 0), P: new V3(spot.x, 0, spot.z), f: new V3(spot.fx, 0, spot.fz), r: new V3(spot.fz, 0, -spot.fx), lift: -1, shake: 0, ev: [], ending: false, skipTxt: '', wave: o.wave };
+  if (k.type === 'moth') { k.pos.copy(cW(c, -30, -25, 58)); }
+  // freeze the player cleanly
+  tank.speed = 0; mouseL = mouseR = false; for (const kk in keys) keys[kk] = false; TCH.aims.clear(); TCH.stick = null; stickRest(); TCH.boost = false; TCH.tapT = 0; $('tb-boost').classList.remove('on'); ctl.lookX = ctl.lookY = 0;
+  // card
+  const H = (id, v) => { $(id).innerHTML = v; };
+  const wv = String(o.wave).padStart(2, '0');
+  H('cineTop', (o.boss ? 'BOSS WAVE ' + wv + ' \u00B7 巨大怪獣接近中' : '第' + o.wave + '波 \u00B7 WAVE ' + wv + ' \u00B7 怪獣警報 KAIJU ALERT'));
+  H('cineTag', I.des + ' \u00B7 怪獣指定 KAIJU DESIGNATION'); H('cineJp', I.jp); H('cineName', KDEF[k.type].name); H('cineEp', I.ep);
+  H('cineStats', '<span class="thr">THREAT CLASS <b>' + I.thr + '</b></span><span>HEIGHT <b>' + I.hgt + '</b></span><span>SIGNATURE <b>' + I.sig + '</b></span>');
+  const more = []; if (o.more > 0) more.push('+' + o.more + ' MORE KAIJU INBOUND'); if (k.type === 'moth') more.push('\u25B2 SAM SITE AUTHORIZED \u2014 DRIVE INTO ITS RING'); H('cineMore', more.join(' \u00B7 '));
+  $('cineCard').classList.remove('show'); $('cine').style.display = 'block'; void $('cine').offsetWidth; $('cine').classList.add('on'); document.body.classList.add('cine');
+  c.skipTxt = skipText(); $('cineSkip').textContent = c.skipTxt;
+  // sound + beats per archetype
+  const at = (t, fn) => c.ev.push({ t, fn });
+  at(.5, () => $('cineCard').classList.add('show'));
+  if (arch === 'boss') { sfx.siren(); at(.25, () => sfx.stinger('boss')); at(.7, () => cStomp(c, 1)); at(1.4, () => cStomp(c, 1)); at(2.0, () => { sfx.roar(.5, 1); c.shake = .9; flashCine(.35); rumble(1, 1, 700); }); }
+  else if (arch === 'wide') { sfx.sirenShort(); at(.2, () => sfx.stinger('stomper')); at(.9, () => cStomp(c, .8)); at(1.8, () => { sfx.roar(k.type === 'crab' ? 1.3 : .8, 1); c.shake = .6; }); }
+  else if (arch === 'stomper') { at(.05, () => sfx.stinger('stomper')); at(.35, () => cStomp(c, .9)); at(.95, () => cStomp(c, .9)); at(1.45, () => { sfx.roar(.8, 1); c.shake = .7; flashCine(.25); rumble(.9, .8, 600); }); }
+  else if (arch === 'charger') { sfx.sirenShort(); at(.15, () => sfx.stinger('charger')); at(.55, () => { sfx.metal(); sfx.metal(); }); at(1.05, () => { sfx.roar(1.3, 1); c.shake = .4; }); at(2.15, () => { cStomp(c, 1.1); flashCine(.2); }); }
+  else if (arch === 'flyer') { at(.1, () => sfx.whoosh()); at(.3, () => sfx.stinger('flyer')); at(1.5, () => { sfx.roar(2, 1); sfx.shimmer(); c.shake = .35; flashCine(.2); }); }
+  cineBlend = null;
+}
+function cW(c, a, b, h, out) { return (out || new V3()).copy(c.P).addScaledVector(c.f, a).addScaledVector(c.r, b).setY(h); }
+function cStomp(c, s) { sfx.stomp(s); c.shake = Math.max(c.shake, .45 * s); puff(_cv1.copy(c.k.pos).setY(1), 6, '#8a8078', 2.2 * s, 4, 1.6); rumble(.6 * s, .5, 250); }
+function flashCine(a) { const el = $('cineFlash'); el.style.transition = 'none'; el.style.opacity = a; void el.offsetWidth; el.style.transition = 'opacity .35s'; el.style.opacity = 0; }
+function cineAnim(c, dt, u) {
+  const k = c.k, P = k.parts, t = c.t;
+  if (k.type === 'lizard' || k.type === 'boss') {
+    const ra = c.arch === 'boss' ? seg(t, 1.9, 2.3) * (1 - seg(t, 3.4, 3.9)) : c.arch === 'stomper' ? seg(t, 1.35, 1.7) * (1 - seg(t, 2.9, 3.4)) : seg(t, 1.7, 2.0) * (1 - seg(t, 3.0, 3.5));
+    P.jaw.rotation.x = ra * .6 + Math.sin(t * 40) * .03 * ra; P.head.rotation.x = -ra * .35 + Math.sin(t * 1.3) * .05;
+    P.spineM.emissiveIntensity = .7 + ra * 2.5 + Math.sin(t * 9) * .2;
+    P.tail.forEach((sg, i) => { sg.rotation.y = Math.sin(t * 1.7 - i * .7) * .2; });
+    P.body.rotation.z = Math.sin(t * 1.1) * .03;
+  } else if (k.type === 'crab') {
+    const rear = seg(t, .9, 1.3) * (1 - seg(t, 2.0, 2.2));
+    P.body.rotation.x = -rear * .3; P.body.position.y = 4.6 + rear * 1.2;
+    P.claws.forEach((C, i) => { C.rotation.x = -rear * .9 + Math.sin(t * 3 + i) * .12 - (t > .5 && t < .9 ? Math.abs(Math.sin(t * 24)) * .4 : 0); });
+    P.legs.forEach(({ L, sd, i }) => { L.rotation.z = Math.sin(t * 6 + i) * .05 * sd; });
+  } else if (k.type === 'moth') {
+    // swoop in along a bezier from high behind the camera's view to a hover in front of it
+    const e = sm01(u / .62), S = cW(c, -30, -25, 58, _cv1), C1 = cW(c, 12, 22, 22, _cv2), Hh = cW(c, 14, 0, 17 + Math.sin(t * 2.2) * .8, _cv3);
+    const a = (1 - e) * (1 - e), b = 2 * (1 - e) * e, d = e * e;
+    const nx = S.x * a + C1.x * b + Hh.x * d, ny = S.y * a + C1.y * b + Hh.y * d, nz = S.z * a + C1.z * b + Hh.z * d;
+    const vx = nx - k.pos.x, vz = nz - k.pos.z; k.pos.set(nx, ny, nz);
+    const camDir = Math.atan2(-c.f.x, -c.f.z) + Math.PI; // face the camera once hovering
+    const travel = Math.hypot(vx, vz) > .02 ? Math.atan2(vx, vz) : k.heading;
+    k.heading = e < .92 ? travel : k.heading + clamp(angDiff(Math.atan2(c.f.x, c.f.z), k.heading), -3 * dt, 3 * dt);
+    k.G.rotation.set(e < .9 ? .35 : Math.sin(t * 2) * .1, k.heading, Math.sin(t * 1.6) * .25);
+    P.wings.forEach(({ W, sd }) => { W.rotation.z = sd * Math.sin(t * (e < .9 ? 16 : 11)) * .65; });
+    if (Math.random() < .7) fires.spawn(k.pos.x + rand(-4, 4), k.pos.y, k.pos.z + rand(-4, 4), 0, -2, 0, .35, '#ff9df0', .9);
+    void camDir;
+  }
+}
+function updateCine(rdt) {
+  const c = cine; c.t += rdt; const u = clamp(c.t / c.dur, 0, 1), e = sm01(u), k = c.k;
+  for (const ev of c.ev) if (!ev.done && c.t >= ev.t) { ev.done = true; ev.fn(); }
+  cineAnim(c, rdt, u);
+  const st = inputMode === 'pad' ? 'A / START to skip' : inputMode === 'touch' ? 'TAP to skip' : 'SPACE / CLICK to skip'; if (st !== c.skipTxt) { c.skipTxt = st; $('cineSkip').textContent = st; }
+  const cam = _cv1, look = _cv2; let fv = 55;
+  const head = (k.type === 'lizard' || k.type === 'boss') ? k.spheres[1].c : k.spheres[0].c;
+  if (c.arch === 'stomper') { cW(c, lerp(48, 30, e), lerp(-7, 4, e), lerp(1.1, 2.4, e), cam); look.copy(k.pos).setY(lerp(5, head.y, seg(u, .08, .6))); fv = lerp(56, 46, e); }
+  else if (c.arch === 'boss') { cW(c, lerp(100, 46, e), lerp(-34, 7, e), lerp(46, 5, seg(u, 0, .85)), cam); look.copy(k.pos).setY(lerp(12, head.y, e)); fv = lerp(64, 50, e); }
+  else if (c.arch === 'wide') { cW(c, lerp(82, 38, e), lerp(26, -5, e), lerp(32, 3.5, seg(u, 0, .85)), cam); look.copy(k.pos).setY(lerp(8, head.y * .9, e)); fv = lerp(62, 50, e); }
+  else if (c.arch === 'charger') {
+    const ang = lerp(-.8, .35, e), rad = lerp(28, 21, e); cam.copy(c.P).addScaledVector(c.f, Math.cos(ang) * rad).addScaledVector(c.r, Math.sin(ang) * rad).setY(lerp(1.3, 3.6, e));
+    look.copy(k.pos).setY(4.5 + (P_rear(k) * 1.5)); fv = lerp(58, 47, e) - 9 * seg(u, .3, .36) * (1 - seg(u, .5, .7));
+  } else { // flyer: camera low on the street, tilting up to follow the moth's dive
+    cW(c, lerp(44, 39, e), lerp(-3, 2, e), 1.4, cam); look.copy(k.pos); fv = lerp(74, 54, e);
+  }
+  // keep a clear sightline to the face: lift the camera over anything in the way
+  let want = 0; const test = _cv3, mid = _cv5.copy(k.pos); if (!k.flying) mid.y = Math.max(3, head.y * .55);
+  for (let L = 0; L <= 39; L += 3) { test.copy(cam); test.y += L; let inside = false; for (const bd of buildings) { if (bd.solid && test.x > bd.box.x0 - 1 && test.x < bd.box.x1 + 1 && test.z > bd.box.z0 - 1 && test.z < bd.box.z1 + 1 && test.y < bd.box.y1 + 1) { inside = true; break; } } if (!inside && !losBlocked(test, look) && !losBlocked(test, mid)) { want = L; break; } want = L; }
+  c.lift = c.lift < 0 ? want : want > c.lift ? lerp(c.lift, want, Math.min(1, rdt * 12)) : lerp(c.lift, want, Math.min(1, rdt * 2));
+  cam.y += c.lift;
+  c.shake = Math.max(0, c.shake - rdt * 1.6); const sh = c.shake * c.shake;
+  camera.position.copy(cam); camera.position.x += rand(-1, 1) * sh * .9; camera.position.y += rand(-1, 1) * sh * .9; camera.position.z += rand(-1, 1) * sh * .9;
+  camera.lookAt(look); camera.rotateY(.13 * seg(u, .05, .25)); camera.rotation.z += rand(-1, 1) * sh * .03; // rule-of-thirds: subject sits right of the title card
+  camera.fov = fv; camera.updateProjectionMatrix();
+  if (c.t >= c.dur - .45 && !c.ending) { c.ending = true; $('cineCard').classList.remove('show'); }
+  if (c.t >= c.dur) endCine(false);
+}
+function P_rear(k) { return k.parts.body && k.type === 'crab' ? (k.parts.body.position.y - 4.6) / 1.2 : 0; }
+function endCine(skipped) {
+  const c = cine; if (!c) return; cine = null; cineLast = performance.now();
+  const k = c.k, P = k.parts;
+  if (k.type === 'lizard' || k.type === 'boss') { P.jaw.rotation.x = 0; P.head.rotation.x = 0; P.spineM.emissiveIntensity = .7; P.body.rotation.z = 0; }
+  else if (k.type === 'crab') { P.body.rotation.x = 0; P.body.position.y = 4.6; }
+  else if (k.type === 'moth') { k.orbit = Math.atan2(k.pos.z - tank.pos.z, k.pos.x - tank.pos.x); k.cdA = Math.max(k.cdA, 2.5); }
+  cineBlend = { t: 0, pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
+  camYaw = Math.atan2(k.pos.x - tank.pos.x, k.pos.z - tank.pos.z); camPitch = k.flying ? .12 : -.08; tank.turretYaw = camYaw;
+  mouseL = mouseR = false; for (const kk in keys) keys[kk] = false; TCH.aims.clear(); TCH.stick = null; stickRest(); TCH.tapT = 0; ctl.lookX = ctl.lookY = 0; ctl.cannon = ctl.mg = false;
+  spawnT = Math.max(spawnT, 1.2);
+  document.body.classList.remove('cine'); $('cineCard').classList.remove('show'); $('cine').classList.remove('on');
+  setTimeout(() => { if (!cine) $('cine').style.display = 'none'; }, 600);
+  if (skipped) { flashCine(.15); lockPointer(); }
+}
+function cineSkip(src) { if (cine && cine.t >= CINE_GRACE) endCine(true); }
+function updateKaijusCine(dt) {
+  for (const k of kaijus) { k.t += dt; if (cine && k === cine.k) { /* animated in updateCine */ } k.G.updateMatrixWorld(true); for (const s of k.spheres) s.c.copy(s.o).applyMatrix4(k.G.matrixWorld); }
+}
+function blendCineCamera(rdt) {
+  if (!cineBlend) return; cineBlend.t += rdt / .7; const e = sm01(cineBlend.t);
+  _cv1.copy(camera.position); camera.position.lerpVectors(cineBlend.pos, _cv1, e);
+  _cq.copy(camera.quaternion); camera.quaternion.copy(cineBlend.quat).slerp(_cq, e);
+  camera.fov = lerp(cineBlend.fov, camera.fov, e); camera.updateProjectionMatrix();
+  if (cineBlend.t >= 1) cineBlend = null;
+}
+// skip inputs: keyboard + mouse are captured before the gameplay listeners so nothing leaks into play
+addEventListener('keydown', e => {
+  if (!cine) return; const skipKey = e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Escape';
+  if (skipKey || e.code.startsWith('Arrow')) e.preventDefault(); e.stopImmediatePropagation();
+  if (!recentTouch()) setInputMode('kb'); if (e.code === 'KeyM' && !e.repeat) toggleMute(); if (skipKey && !e.repeat) cineSkip('kb');
+}, true);
+addEventListener('mousedown', e => { if (!cine) return; e.stopImmediatePropagation(); if (recentTouch()) return; setInputMode('kb'); cineSkip('kb'); }, true);
 // ================= WAVES =================
 let waveState = 'idle', interT = 0, spawnQ = [], spawnT = 0;
 function waveDef(n) {
@@ -1482,10 +1678,14 @@ function waveDef(n) {
   for (let i = 0; i < 3 + n; i++) L.push('spawn');
   return L;
 }
+const seenK = {};
 function startWave() {
   wave++; spawnQ = waveDef(wave); spawnT = 0; waveState = 'active';
-  const boss = spawnQ.includes('boss');
-  banner(boss ? 'BOSS WAVE ' + wave : 'WAVE ' + wave, boss ? '巨大怪獣接近中 — KING OMEGA-ZILLA APPROACHES' : '怪獣警報 — KAIJU ALERT', 3); sfx.siren();
+  const boss = spawnQ.includes('boss'), bigs = spawnQ.filter(t => t !== 'spawn');
+  const feat = boss ? 'boss' : bigs.includes('moth') && (wave === 3 || !seenK.moth) ? 'moth' : bigs[0];
+  if (!feat) { banner('WAVE ' + wave, '怪獣警報 — KAIJU ALERT', 3); sfx.siren(); return; }
+  seenK[feat] = true; spawnQ.splice(spawnQ.indexOf(feat), 1);
+  const k = spawnKaiju(feat, true); startCine(k, { wave, boss, more: bigs.length - 1, multi: !boss && bigs.length >= 2 }); // v0.5 cinematic intro
 }
 function updateWaves(dt) {
   if (waveState === 'active') {
@@ -1607,7 +1807,7 @@ function updateHUD(dt) {
 // ================= INPUT LAYER (v0.3) =================
 // Keyboard/mouse, gamepad and touch all write into one shared control state (ctl).
 // The game logic only reads ctl.* and calls actions.*, so every input source behaves identically.
-const VERSION = 'v0.4';
+const VERSION = 'v0.5';
 const ctl = { move: 0, turn: 0, cannon: false, mg: false, boost: false, lookX: 0, lookY: 0 };
 let inputMode = IS_TOUCH ? 'touch' : 'kb', rumbleT = 0, toastT = 0, lastTouchT = -1e9, wasLocked = false;
 const recentTouch = () => performance.now() - lastTouchT < 1000;
@@ -1643,6 +1843,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true; setInputMode('kb');
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
   if (e.code === 'KeyP' || e.code === 'Escape') actions.pause();
+  if (e.code === 'KeyM' && !e.repeat) toggleMute();
   if (e.code === 'Enter' && state !== 'play') actions.confirm('kb');
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
@@ -1658,7 +1859,7 @@ addEventListener('mousemove', e => {
   if (state !== 'play' || paused || inputMode !== 'kb') return;
   ctl.lookX -= e.movementX * .0023; ctl.lookY -= e.movementY * .0023;
 });
-document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) wasLocked = true; else if (wasLocked && state === 'play' && !paused && !tank.dead) pauseGame(); });
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) wasLocked = true; else if (wasLocked && state === 'play' && !paused && !tank.dead && !cine && performance.now() - cineLast > 700) pauseGame(); });
 
 // ---------- gamepad source ----------
 const pad = { idx: -1, lx: 0, ly: 0, rx: 0, ry: 0, rt: 0, lt: 0, rb: false, lb: false, a: false, prev: [], connected: false };
@@ -1682,7 +1883,8 @@ function pollPad(dt) {
   const down = i => bval(bt[i]) > .5, pressed = i => down(i) && !pad.prev[i];
   let active = pad.lx || pad.ly || pad.rx || pad.ry || pad.rt > .2 || pad.lt > .2; for (let i = 0; i < bt.length; i++) if (down(i)) active = true;
   if (active) setInputMode('pad');
-  if (state !== 'play' && (pressed(0) || pressed(9))) actions.confirm('pad');
+  if (cine) { if (state === 'play' && !paused && (pressed(0) || pressed(1) || pressed(9))) cineSkip('pad'); }
+  else if (state !== 'play' && (pressed(0) || pressed(9))) actions.confirm('pad');
   else if (state === 'play') {
     if (pressed(9)) actions.pause(); else if (paused && pressed(0)) actions.confirm('pad');
     if (pressed(3)) actions.recenter();
@@ -1699,6 +1901,7 @@ function stickRest() { const b = $('stick-base'); b.classList.remove('active'); 
 addEventListener('touchstart', e => {
   lastTouchT = performance.now(); setInputMode('touch');
   if (AC && AC.state === 'suspended') AC.resume();
+  if (cine && !paused && !inOverlay(e.target)) { if (e.cancelable) e.preventDefault(); cineSkip('touch'); return; }
   if (state !== 'play' || paused || inOverlay(e.target)) return;
   e.preventDefault();
   for (const t of e.changedTouches) {
@@ -1761,7 +1964,7 @@ function gatherInput(dt) {
   ctl.boost = !!(keys.ShiftLeft || keys.ShiftRight || pad.lb || pad.a || TCH.boost);
   ctl.cannon = !!(mouseL || keys.Space || pad.rt > .5 || touchCannon());
   ctl.mg = !!(mouseR || keys.KeyE || pad.lt > .5 || pad.rb || touchMG());
-  if (state === 'play' && !paused && !tank.dead) {
+  if (state === 'play' && !paused && !tank.dead && !cine) {
     if (inputMode === 'pad') aimAssist(dt, Math.abs(pad.rx) + Math.abs(pad.ry) > .6 ? .4 : 1);
     else if (inputMode === 'touch') aimAssist(dt, TCH.aimSpeed > 700 ? .35 : TCH.aims.size ? .8 : 1);
   }
@@ -1803,6 +2006,7 @@ addEventListener('click', () => { if (AC && AC.state === 'suspended') AC.resume(
 
 // ---------- quality toggle ----------
 function setQuality(q) { lsSet('kaijuQuality', q); const u = new URL(location.href); u.searchParams.set('quality', q); location.href = u.toString(); }
+$('muteBtn').onclick = e => { e.stopPropagation(); toggleMute(); }; applyMute();
 for (const id of ['qualityBtn', 'qualityBtn2']) { const b = $(id); if (b) { b.textContent = 'Graphics: ' + QUALITY.toUpperCase() + ' (tap to switch)'; b.onclick = e => { e.stopPropagation(); setQuality(LOW ? 'high' : 'low'); }; } }
 $('fsBtn').onclick = e => { e.stopPropagation(); toggleFullscreen(); };
 
@@ -1838,18 +2042,21 @@ function frame(now) {
   if (state === 'title') {
     titleT += rdt; const a = titleT * .06; camera.position.set(Math.cos(a) * 95, 42, Math.sin(a) * 95); camera.lookAt(0, 4, 0);
     updateCivs(rdt); updateWorld(rdt, titleT); syncTank(); placeSun(0, 0);
+  } else if (!paused && cine) {
+    updateCine(rdt); updateKaijusCine(rdt); updateCivs(rdt); updateCollapses(rdt); updateWorld(rdt, gameTime); syncTank();
+    if (cine) placeSun(cine.P.x, cine.P.z); else placeSun(tank.pos.x, tank.pos.z);
   } else if (!paused) {
     if (slowT > 0) { slowT -= rdt; if (slowT <= 0) timeScale = 1; }
     const dt = rdt * timeScale; gameTime += dt;
     updateTank(dt); updateShells(dt); updateKaijus(dt); updateSAM(dt); updateCivs(dt); updateCollapses(dt); updatePickups(dt); updateWorld(dt, gameTime);
     if (state === 'play') updateWaves(dt);
-    syncTank(); updateCamera(rdt); placeSun(tank.pos.x, tank.pos.z); updateHUD(rdt); updateSamHUD();
+    syncTank(); updateCamera(rdt); blendCineCamera(rdt); placeSun(tank.pos.x, tank.pos.z); updateHUD(rdt); updateSamHUD();
   }
   renderer.render(scene, camera);
 }
 $('loading').style.display = 'none'; $('title').style.display = 'flex';
 requestAnimationFrame(frame);
-window.__game = { get sam() { return sam; }, samDamage, launchSAM, camera, PITCH_MAX, missiles, samSpot, get samKills() { return samKills; }, get state() { return state; }, tank, kaijus, buildings, civs, startGame, spawnKaiju, damageTank, get paused() { return paused; }, get inputMode() { return inputMode; }, get camYaw() { return camYaw; }, version: VERSION, pad, ctl, touch: TCH, quality: QUALITY, isTouch: IS_TOUCH, get camPitch() { return camPitch; }, setAim(y, p) { camYaw = y; camPitch = p; }, get score() { return score; }, get wave() { return wave; }, get fps() { return fps; }, renderer };
+window.__game = { get cine() { return cine; }, cineSkip, get cineBlend() { return cineBlend; }, get waveState() { return waveState; }, debugWave(n) { if (cine) endCine(true); for (const k of kaijus) { scene.remove(k.G); if (k.bar) k.bar.remove(); if (k.parts.beam) { scene.remove(k.parts.beam); if (k.beamSnd) k.beamSnd.stop(); } } kaijus.length = 0; spawnQ.length = 0; for (const e of eShells) scene.remove(e.mesh); eShells.length = 0; wave = n - 1; waveState = 'clear'; interT = .01; }, get keys() { return keys; }, get mouseL() { return mouseL; }, get sam() { return sam; }, samDamage, launchSAM, camera, PITCH_MAX, missiles, samSpot, get samKills() { return samKills; }, get state() { return state; }, tank, kaijus, buildings, civs, startGame, spawnKaiju, damageTank, get paused() { return paused; }, get inputMode() { return inputMode; }, get camYaw() { return camYaw; }, version: VERSION, pad, ctl, touch: TCH, quality: QUALITY, isTouch: IS_TOUCH, get camPitch() { return camPitch; }, setAim(y, p) { camYaw = y; camPitch = p; }, get score() { return score; }, get wave() { return wave; }, get fps() { return fps; }, renderer };
 </script>
 </body>
 </html>

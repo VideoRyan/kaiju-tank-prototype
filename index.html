@@ -89,6 +89,7 @@ body.touchmode #tl{left:calc(12px + env(safe-area-inset-left))}
 @keyframes rot{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 .c-touch{display:none}body.touchdev .c-touch{display:table-cell}body.touchmode .c-kb{display:none}
 .opts{margin-top:8px}
+button.mini.fsb{border-color:#ffd23f;color:#ffd23f}button.mini:disabled{opacity:.45;cursor:default}
 button.mini{font-size:12px;padding:6px 12px;letter-spacing:1px;border-width:1px;background:rgba(255,255,255,.08);margin:4px}
 @media (max-height:520px){.panel{padding:5px 9px}#tl{width:200px}.row{font-size:11px}#score{font-size:22px}.lbl{font-size:9px}.bar{height:10px;margin:2px 0 4px}#banner .big{font-size:36px;letter-spacing:3px}#banner .sub{font-size:13px}#bossbar{width:300px}.card{padding:10px 18px;max-width:94vw}.card h1{font-size:30px}.card h1 small{font-size:12px;letter-spacing:3px}.card p{display:none}.card table{font-size:12px;margin:6px auto;border-spacing:10px 2px}button{font-size:17px;padding:8px 24px}.small{font-size:11px;margin-top:5px}button.mini{font-size:11px;padding:5px 10px}}
 #sammark{position:absolute;left:0;top:0;display:none;text-align:center;font-weight:800;color:#2bf3ff;text-shadow:0 0 8px #2bf3ff,0 0 2px #000;pointer-events:none;white-space:nowrap;font-size:13px;letter-spacing:2px;z-index:3}
@@ -185,13 +186,13 @@ body.cine .ver{opacity:0}
  <div class="opts"><button class="mini" id="fsBtn">&#x26F6; Fullscreen</button><button class="mini" id="qualityBtn">Graphics</button></div>
  <div class="small">Green crates repair your tank. Every 4th wave brings something BIG.</div>
 </div></div>
-<div id="pause" class="overlay" style="display:none"><div class="card"><h1>PAUSED</h1><p>Take a breath. The kaiju will wait.</p><button id="resumeBtn">RESUME</button><div class="small">🎮 Start or A to resume</div><div class="opts"><button class="mini" id="qualityBtn2">Graphics</button><button class="mini" id="muteBtn">Sound: ON (M)</button></div><div class="small">Switching graphics restarts the game.</div></div></div>
+<div id="pause" class="overlay" style="display:none"><div class="card"><h1>PAUSED</h1><p>Take a breath. The kaiju will wait.</p><button id="resumeBtn">RESUME</button><div class="small">🎮 Start or A to resume</div><div class="opts"><button class="mini" id="qualityBtn2">Graphics</button><button class="mini" id="muteBtn">Sound: ON (M)</button><button class="mini fsb" id="fsBtn2" style="display:none">&#x26F6; FULL SCREEN</button></div><div class="small" id="fsHint" style="display:none"></div><div class="small">Switching graphics restarts the game.</div></div></div>
 <div id="over" class="overlay" style="display:none"><div class="card"><h1>TANK DESTROYED<small>THE CITY MOURNS</small></h1><table id="stats"></table><button id="restartBtn">REDEPLOY</button><div class="small">🎮 A / Start to redeploy</div></div></div>
 <div id="cine"><div class="vig"></div><div class="lb top"><div class="lbt" id="cineTop"></div></div><div class="lb bot"><div class="lbt skip" id="cineSkip"></div></div>
  <div id="cineCard"><div class="tag" id="cineTag"></div><div class="jp" id="cineJp"></div><div class="nm" id="cineName"></div><div class="ep" id="cineEp"></div><div class="stats" id="cineStats"></div><div class="more" id="cineMore"></div></div>
  <div id="cineFlash"></div></div>
 <div id="toast"></div>
-<div class="ver">KAIJU TANK v0.5</div>
+<div class="ver">KAIJU TANK v0.5.1</div>
 <div id="rotate" class="overlay" style="display:none"><div class="card"><div class="ico">📱</div><h1 style="font-size:28px">Rotate to landscape</h1><p style="display:block">Kaiju Tank plays sideways. Turn your phone.</p></div></div>
 <div id="loading">Loading Three.js&hellip;</div>
 <script type="module">
@@ -1807,7 +1808,7 @@ function updateHUD(dt) {
 // ================= INPUT LAYER (v0.3) =================
 // Keyboard/mouse, gamepad and touch all write into one shared control state (ctl).
 // The game logic only reads ctl.* and calls actions.*, so every input source behaves identically.
-const VERSION = 'v0.5';
+const VERSION = 'v0.5.1';
 const ctl = { move: 0, turn: 0, cannon: false, mg: false, boost: false, lookX: 0, lookY: 0 };
 let inputMode = IS_TOUCH ? 'touch' : 'kb', rumbleT = 0, toastT = 0, lastTouchT = -1e9, wasLocked = false;
 const recentTouch = () => performance.now() - lastTouchT < 1000;
@@ -2009,9 +2010,30 @@ function setQuality(q) { lsSet('kaijuQuality', q); const u = new URL(location.hr
 $('muteBtn').onclick = e => { e.stopPropagation(); toggleMute(); }; applyMute();
 for (const id of ['qualityBtn', 'qualityBtn2']) { const b = $(id); if (b) { b.textContent = 'Graphics: ' + QUALITY.toUpperCase() + ' (tap to switch)'; b.onclick = e => { e.stopPropagation(); setQuality(LOW ? 'high' : 'low'); }; } }
 $('fsBtn').onclick = e => { e.stopPropagation(); toggleFullscreen(); };
+// v0.5.1: pause-menu full screen toggle (mobile / touch only)
+function fsSupported() { const el = document.documentElement; if (!(el.requestFullscreen || el.webkitRequestFullscreen)) return false; if (document.fullscreenEnabled === false) return false; if (document.fullscreenEnabled === undefined && document.webkitFullscreenEnabled === false) return false; return true; }
+function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function isStandalone() { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true; } catch (e) { return false; } }
+function syncFsBtn() {
+  const b = $('fsBtn2'), h = $('fsHint'); if (!b) return;
+  const mobile = IS_TOUCH || inputMode === 'touch';
+  if (!mobile) { b.style.display = 'none'; h.style.display = 'none'; return; }
+  b.style.display = '';
+  if (!fsSupported()) {
+    b.disabled = true; b.textContent = '⛶ FULL SCREEN: N/A';
+    h.textContent = isStandalone() ? 'Already running as a home-screen app.' : 'This browser can’t go full screen. Tip: Share → Add to Home Screen.';
+    h.style.display = 'block'; return;
+  }
+  b.disabled = false; h.style.display = 'none';
+  const on = isFullscreen(); b.textContent = on ? '✕ EXIT FULL SCREEN' : '⛶ FULL SCREEN'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const t = $('fsBtn'); if (t) t.innerHTML = on ? '✕ Exit fullscreen' : '&#x26F6; Fullscreen';
+}
+$('fsBtn2').onclick = e => { e.preventDefault(); e.stopPropagation(); if (!fsSupported()) return; toggleFullscreen(); setTimeout(syncFsBtn, 250); };
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { syncFsBtn(); if (!isFullscreen()) setTimeout(checkOrientation, 200); });
+
 
 // ---------- pause / start ----------
-function pauseGame() { paused = true; $('pause').style.display = 'flex'; mouseL = mouseR = false; TCH.aims.clear(); TCH.stick = null; stickRest(); if (document.pointerLockElement) document.exitPointerLock(); }
+function pauseGame() { paused = true; syncFsBtn(); $('pause').style.display = 'flex'; mouseL = mouseR = false; TCH.aims.clear(); TCH.stick = null; stickRest(); if (document.pointerLockElement) document.exitPointerLock(); }
 function resume() { if (IS_TOUCH && innerHeight > innerWidth * 1.05) return; paused = false; $('pause').style.display = 'none'; lockPointer(); }
 $('resumeBtn').onclick = () => resume();
 $('restartBtn').onclick = () => location.reload();

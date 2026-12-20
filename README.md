@@ -1,4 +1,4 @@
-# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.5 (Cinematic monster intros)
+# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.5.1 (Pause-menu full screen)
 
 A third-person tank vs. kaiju browser game set in a procedurally generated Japanese small town with near-future touches.
 It is one codebase, a single `index.html` built on Three.js r160, that plays on **desktop (keyboard + mouse), controllers (Gamepad API) and phones/tablets (touch)**. There are no image or sound assets: all textures, signs and sounds are generated in code. The only extra files are small PWA helpers (manifest, service worker, SVG icons).
@@ -77,6 +77,7 @@ Multi-touch is supported: drive with the left thumb while aiming and holding FIR
    - **Same Wi-Fi:** run `python3 -m http.server 8000 --bind 0.0.0.0` on your computer and open `http://<computer-LAN-IP>:8000` on the phone. Touch controls work, but plain-http LAN pages are not a secure context, so controllers, the service worker and (on some browsers) fullscreen are unavailable.
 2. Hold the phone **sideways**. In portrait a "Rotate to landscape" screen appears and the game pauses.
 3. Tap **DEPLOY**: the game tries to go fullscreen and lock landscape (Android Chrome). The first tap also unlocks audio. Use the **⛶ Fullscreen** button on the title screen or the ⛶ HUD button any time.
+   If a notification or app switch kicks you out of full screen, open **Pause** (II) and tap **⛶ FULL SCREEN** to go back in (v0.5.1).
 4. Optional: Chrome menu → *Add to Home screen* / *Install app* (or Safari Share → *Add to Home Screen*) to launch it fullscreen like an app.
 5. **Bluetooth controllers on phones:** pair an Xbox / PlayStation pad with the phone, open the game over https (or localhost), press a button: the controller works exactly as on desktop and touch buttons hide their hints in favour of controller hints.
 
@@ -126,6 +127,13 @@ Multi-touch is supported: drive with the left thumb while aiming and holding FIR
 - The Gamepad API generally needs a secure context. http://localhost and file:// are fine; a plain-http LAN IP may not expose controllers.
 
 ## Changelog
+
+### v0.5.1 (2026-12-20) — Pause-menu full screen (issue #1)
+- **Full Screen toggle in the pause menu** on phones and tablets (touch devices). If a notification, call or app switch kicks the game out of full screen, open Pause and tap **⛶ FULL SCREEN** to go back in (landscape lock is requested again where supported). While in full screen the button reads **✕ EXIT FULL SCREEN**.
+- The label stays in sync whenever Pause opens and on every `fullscreenchange` / `webkitfullscreenchange`. Tapping it keeps the game paused and doesn't touch the joystick or aim state.
+- Browsers without the Fullscreen API (iPhone Safari) show a disabled **FULL SCREEN: N/A** button with a tip to use *Share → Add to Home Screen*. It never throws.
+- Hidden on desktop (mouse/keyboard); the title-screen Fullscreen button is unchanged.
+- Service-worker cache bumped to `kaiju-tank-v0.5.1`.
 
 ### v0.5 (2026-12-20) — Cinematic monster intros
 - **Every wave opens with a 3.4–4.0 s tokusatsu-style intro** for the arriving kaiju: letterbox bars, a title card (wave number, original name + Japanese name, epithet, threat class, height/mass, signature attack), a procedural WebAudio roar, stinger and air-raid siren, and per-monster camera choreography:

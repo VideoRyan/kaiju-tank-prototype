@@ -1,4 +1,4 @@
-# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.5.1 (Pause-menu full screen)
+# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.6 (Story Mode & character cutscenes)
 
 A third-person tank vs. kaiju browser game set in a procedurally generated Japanese small town with near-future touches.
 It is one codebase, a single `index.html` built on Three.js r160, that plays on **desktop (keyboard + mouse), controllers (Gamepad API) and phones/tablets (touch)**. There are no image or sound assets: all textures, signs and sounds are generated in code. The only extra files are small PWA helpers (manifest, service worker, SVG icons).
@@ -88,6 +88,36 @@ Multi-touch is supported: drive with the left thumb while aiming and holding FIR
 - Force a preset with the URL: `index.html?quality=low` or `index.html?quality=high`.
 - LOW = render scale 1.25×, 1024 shadow map updated every other frame with cheaper filtering, tighter shadow range, closer fog, distance-culled buildings, fewer civilians / cars / drones, smaller particle and decal pools, less debris. Gameplay is identical.
 
+## Story Mode (v0.6)
+
+**Neo-Shōwa 2049.** The bridges are down, the maglev is dead, and Hoshizora-chō is on its own. Every Defense Corps ace has evacuated or been stepped on, so the keys to the experimental Type-99 **“Kurogane”** went to the only person still in the motor pool: the night-shift mechanic who'd signed it out for an oil change.
+
+### Cast (all original)
+| Character | Role |
+|---|---|
+| **TETSU-01 (鉄-01)**, you | Overnight municipal motor-pool mechanic and test driver. A reluctant underdog who becomes Hoshizora-chō's last hope. |
+| **Director Rei Takahashi (高橋 レイ)** | Crisis Director of the Hoshizora-chō Municipal Kaiju Defense Bureau (KDB). Sharp, composed, dry gallows humor. Dark bureau blazer, KDB badge, comms headset. |
+| **Chief Engineer Kenji “Sparks” Morita (森田 ケンジ)** | Grumpy, brilliant, over-caffeinated field weapons engineer. Hard hat, goggles, hi-vis vest, coffee mug. Built the Kurogane and hot-wired the mobile SAM truck. |
+
+### Cutscenes
+Each one is a Codec-style comms briefing. It has a hand-drawn inline SVG portrait with expressions, blinking and lip-flap, a retro-CRT frame (scanlines, roll bar, LIVE tag, signal bars), a typewriter text reveal and per-character Web Audio voice bleeps. A live 3D camera moves through the city behind widescreen letterbox bars, with a status ticker and a cutscene key/rim light (HIGH preset).
+1. **Opening Mission Briefing:** plays on DEPLOY, before wave 1. Director Takahashi briefs TETSU-01 in 5 beats while the camera cranes down onto the parked Kurogane, tracks alongside it, looks over the turret, sweeps down the avenue to the skyline and ends on a low hero shot. Then the wave 1 monster intro plays.
+2. **SAM Site Introduction:** plays once per run, when the mobile SAM truck first deploys on wave 3, right after the NEON-YAGA intro. Kenji bursts onto comms (with a quip from Takahashi) while the camera frames the truck rising through the asphalt, orbits it and finishes overhead on the glowing ring.
+3. **Boss Briefing:** plays before RYŪŌ OMEGA's intro on wave 4. Kenji and Takahashi react to the seismic spike while the camera shakes, red light pulses on the horizon and smoke rises where the boss is coming from.
+- Between waves, short **radio chatter** pills appear after waves 1 and 2 and after the first SAM kill. They never pause the game.
+
+### Controls in cutscenes
+| | Keyboard / mouse | Controller | Touch |
+|---|---|---|---|
+| Finish line / next | Space, Enter or click | A or Start | Tap anywhere |
+| Skip the whole cutscene | Esc or the **SKIP ▶▶** button | B | **SKIP ▶▶** button |
+
+The prompt matches your input device. There's a 0.35 s grace period, and held keys or buttons never skip by accident. **M** toggles mute.
+
+**Story: ON / OFF** is a button on the title screen and in the pause menu. It's saved in `localStorage` and defaults to ON. Turn it off for pure arcade play. `?story=0` or `?story=1` in the URL overrides it for one load without changing the saved setting.
+
+**Safety:** during any cutscene the tank can't take damage, enemies, projectiles and all timers are frozen, and the HUD and touch controls are hidden. Afterwards the camera eases back to the tank and all inputs are cleared, so no keys, sticks or pointer lock get stuck.
+
 ## Gameplay
 
 - **Waves** of kaiju with rising difficulty. A boss wave arrives every 4th wave.
@@ -127,6 +157,15 @@ Multi-touch is supported: drive with the left thumb while aiming and holding FIR
 - The Gamepad API generally needs a secure context. http://localhost and file:// are fine; a plain-http LAN IP may not expose controllers.
 
 ## Changelog
+
+### v0.6 (2026-12-23) — Story Mode & character cutscenes
+- New story and cast: TETSU-01 (you), Director Rei Takahashi (KDB), Chief Engineer Kenji “Sparks” Morita. The tank is now the Type-99 “Kurogane” (HUD label and title text updated).
+- Three comms cutscenes: an opening briefing on DEPLOY, the SAM introduction on wave 3 (once per run), and a boss briefing before RYŪŌ OMEGA. Each has inline SVG portraits with expressions, a CRT comms frame, a typewriter reveal, per-character voice bleeps, letterbox bars with a status ticker, choreographed 3D camera moves and cutscene lighting.
+- Radio chatter pills after waves 1 and 2 and after the first SAM kill (never pause the game).
+- Advance with Space, Enter, click, A, Start or a tap. Skip with Esc, B or the SKIP button. 0.35 s grace period; input hints match your device.
+- **Story: ON/OFF** toggle on the title screen and in the pause menu (saved, default ON). `?story=0|1` URL override.
+- Cutscenes are fully safe: no damage, everything frozen, clean camera and input handoff.
+- Service-worker cache bumped to `kaiju-tank-v0.6`.
 
 ### v0.5.1 (2026-12-20) — Pause-menu full screen (issue #1)
 - **Full Screen toggle in the pause menu** on phones and tablets (touch devices). If a notification, call or app switch kicks the game out of full screen, open Pause and tap **⛶ FULL SCREEN** to go back in (landscape lock is requested again where supported). While in full screen the button reads **✕ EXIT FULL SCREEN**.

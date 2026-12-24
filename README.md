@@ -1,4 +1,4 @@
-# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.6 (Story Mode & character cutscenes)
+# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.7 (Mission Debrief & Apex Bosses)
 
 A third-person tank vs. kaiju browser game set in a procedurally generated Japanese small town with near-future touches.
 It is one codebase, a single `index.html` built on Three.js r160, that plays on **desktop (keyboard + mouse), controllers (Gamepad API) and phones/tablets (touch)**. There are no image or sound assets: all textures, signs and sounds are generated in code. The only extra files are small PWA helpers (manifest, service worker, SVG icons).
@@ -118,6 +118,16 @@ The prompt matches your input device. There's a 0.35 s grace period, and held ke
 
 **Safety:** during any cutscene the tank can't take damage, enemies, projectiles and all timers are frozen, and the HUD and touch controls are hidden. Afterwards the camera eases back to the tank and all inputs are cleared, so no keys, sticks or pointer lock get stuck.
 
+## Mission Debrief & Apex Bosses (v0.7)
+
+- **Mission Debrief Game Over screen:** when the tank is destroyed, the old game over screen is replaced by a KDB *After-Action Report*. It shows an arcade rank stamp (D ROOKIE MECHANIC → C STREET BRAWLER → B KAIJU HUNTER → A KUROGANE ACE → S OMEGA SLAYER → S+ APEX LEGEND), your score, best score, a **★ NEW BEST!** tag when you beat it, the wave reached, kaiju down and bosses defeated.
+- **Encouragement that matches how far you got:** Director Takahashi or Kenji “Sparks” appears in a comms portrait with a line that depends on your run: early waves, reaching the SAM wave, reaching RYŪŌ OMEGA, beating a boss, or surviving into the Apex zone. With Story OFF the portrait is hidden but the encouraging line still shows.
+- **One more sortie:** a big **↻ ONE MORE SORTIE** button restarts straight into a fresh run, and **TITLE** goes back to the title. Enter / Space / controller A or Start retry; Esc or controller B returns to the title; touch taps the button. A 0.55 s grace period stops a held fire button from instantly restarting. Hints match your input device.
+- **Personal bests & badges (saved in the browser):** best score plus four milestone badges: 🎖️ OMEGA CHALLENGER (reach wave 4), ⚔️ OMEGA SLAYER (defeat RYŪŌ OMEGA), ⚡ APEX WITNESS (reach wave 8), 👑 APEX CONQUEROR (defeat an Apex boss). Newly earned badges are marked **NEW** on the debrief.
+- **Boss Defeated celebration:** killing RYŪŌ OMEGA shows a ★ BOSS DEFEATED ★ banner (+2000), an emergency hull repair of up to +80, and a victory radio callout from the KDB.
+- **Apex boss event from Wave 8:** every 4th wave from wave 8 on (8, 12, 16…) is an **APEX RYŪŌ OMEGA** (later MK-II, MK-III…), THREAT CLASS *CATACLYSM CLASS*, larger and tougher, with a 3-beat Apex alert story briefing (skipped when Story is OFF) and an Apex intro card.
+- **⚡ Overdrive Shells:** on Apex waves the Kurogane gets prototype overdrive shells with a faster reload (0.39 s instead of 0.6 s) and a **⚡ OVERDRIVE ONLINE** HUD badge. Defeating an Apex boss shows ⚡ APEX BOSS DEFEATED ⚡ (+3000) and unlocks APEX CONQUEROR.
+
 ## Gameplay
 
 - **Waves** of kaiju with rising difficulty. A boss wave arrives every 4th wave.
@@ -157,6 +167,13 @@ The prompt matches your input device. There's a 0.35 s grace period, and held ke
 - The Gamepad API generally needs a secure context. http://localhost and file:// are fine; a plain-http LAN IP may not expose controllers.
 
 ## Changelog
+
+### v0.7 (2026-12-23) — Mission Debrief & Apex Bosses
+- New **Mission Debrief** Game Over screen with rank stamp, score / best / NEW BEST, wave, kaiju and bosses, milestone badges, and an encouraging comms line from Takahashi or Kenji based on how far the run got.
+- **↻ ONE MORE SORTIE** instant retry and **TITLE** button; Enter / Space / A / Start retry, Esc / B title, with a 0.55 s grace period. Best score and badges persist in localStorage.
+- Boss Defeated celebration with up to +80 emergency hull repair and a victory radio callout.
+- Wave 8+ Apex boss event: APEX RYŪŌ OMEGA with Apex briefing and intro card, Overdrive Shells (faster reload) and the APEX CONQUEROR badge.
+- Service-worker cache bumped to `kaiju-tank-v0.7`.
 
 ### v0.6 (2026-12-23) — Story Mode & character cutscenes
 - New story and cast: TETSU-01 (you), Director Rei Takahashi (KDB), Chief Engineer Kenji “Sparks” Morita. The tank is now the Type-99 “Kurogane” (HUD label and title text updated).

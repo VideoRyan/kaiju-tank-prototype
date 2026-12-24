@@ -204,6 +204,98 @@ body.cine #radio,body.story #radio{opacity:0}
 button.mini.off{opacity:.6;border-style:dashed}
 @media (max-height:520px){#story .lb{height:10vh;min-height:30px}#stBox{bottom:calc(max(10vh,30px) + 1.6vh);width:min(95vw,1000px)}#stTxt{line-height:1.32}#stTxtWrap .nm{padding-bottom:.15em}#radio{top:calc(58px + 12vh);max-width:min(56vw,520px)}#radio .rp{width:36px;height:36px}}
 @media (max-width:700px){#stRole{display:none}}
+/* ================= v0.7 MISSION DEBRIEF + LATER BOSSES ================= */
+#over{background:radial-gradient(ellipse at center,rgba(30,8,50,.62),rgba(3,0,8,.94))}
+#over::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+#debrief{position:relative;z-index:1;width:min(960px,96vw);max-height:96vh;padding:14px 22px 12px;border-radius:14px;text-align:center;background:linear-gradient(180deg,rgba(14,8,30,.94),rgba(8,4,18,.96));border:2px solid rgba(255,60,220,.55);box-shadow:0 0 0 2px rgba(43,243,255,.18),0 0 50px rgba(255,40,200,.3),inset 0 0 40px rgba(43,243,255,.06);animation:dbIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes dbIn{0%{transform:scale(.92) translateY(14px)}100%{transform:none}}
+.dbHead{position:relative;border-bottom:1px dashed rgba(255,255,255,.18);padding-bottom:6px;margin-bottom:10px}
+.dbKick{font-size:11px;letter-spacing:.3em;color:#ffd23f;font-weight:800}
+#debrief h1{margin:0;font-size:clamp(26px,4.2vw,44px);letter-spacing:.18em;line-height:1.05;color:#fff;text-shadow:3px 3px 0 #ff2bd6,0 0 24px rgba(255,43,214,.6);font-style:italic}
+#dbSub{font-size:clamp(10px,1.3vw,14px);letter-spacing:.26em;color:#9ff;font-weight:800;margin-top:3px}
+.dbGrid{display:grid;grid-template-columns:auto minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.dbRank{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:120px}
+.stamp{position:relative;width:112px;height:112px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:4px solid var(--rc,#ffd23f);box-shadow:0 0 22px var(--rc,#ffd23f),inset 0 0 18px rgba(0,0,0,.7);background:radial-gradient(circle,#2a1440,#0c0618 75%);transform:rotate(-9deg);animation:stampIn .55s .25s cubic-bezier(.2,1.6,.4,1) both}
+.stamp::before{content:"";position:absolute;inset:6px;border-radius:50%;border:2px dashed var(--rc,#ffd23f);opacity:.7}
+.stamp b{font-size:64px;font-weight:900;font-style:italic;line-height:1;color:var(--rc,#ffd23f);text-shadow:0 0 16px var(--rc,#ffd23f),2px 2px 0 #000}
+.stamp.s2 b{font-size:52px}
+@keyframes stampIn{0%{transform:rotate(-30deg) scale(2.4)}100%{transform:rotate(-9deg) scale(1)}}
+.rankT{margin-top:8px;font-size:12px;font-weight:900;letter-spacing:.16em;color:var(--rc,#ffd23f);text-shadow:0 0 8px var(--rc,#ffd23f)}
+.rankL{font-size:9px;letter-spacing:.3em;color:#9aa;margin-top:2px}
+.dbComms{display:flex;gap:12px;align-items:center;text-align:left;background:rgba(4,8,20,.7);border:1px solid var(--cc,#2bf3ff);border-radius:12px;padding:10px;box-shadow:0 0 16px color-mix(in srgb,var(--cc,#2bf3ff) 35%,transparent),inset 0 0 20px rgba(0,0,0,.6)}
+.dbPort{position:relative;flex:none;width:118px;height:118px;border-radius:10px;overflow:hidden;border:2px solid var(--cc,#2bf3ff);box-shadow:0 0 12px color-mix(in srgb,var(--cc,#2bf3ff) 55%,transparent)}
+.dbPort svg{width:100%;height:100%;display:block}
+.dbPort .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+.dbPort .live{position:absolute;left:5px;top:4px;font-size:8px;font-weight:900;letter-spacing:.12em;color:#ff4a6a;animation:cinepulse 1.2s infinite}
+#debrief.nostory .dbPort{display:none}
+#debrief.nostory .dbComms{align-items:center;min-height:90px}#debrief.nostory #dbLine{font-size:clamp(13px,1.6vw,19px)}
+.dbWho{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbMsg{min-width:0;flex:1}
+.dbWho{font-size:11px;font-weight:900;letter-spacing:.14em;color:var(--cc,#2bf3ff)}
+#dbLine{margin:5px 0 0;font-size:clamp(12px,1.35vw,16px);line-height:1.38;color:#f1f3ff;font-weight:600}
+.dbStats{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:center}
+.dbStat{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:4px 8px;text-align:left}
+.dbStat span{display:block;font-size:9px;letter-spacing:.2em;color:#aab;font-weight:800}
+.dbStat b{display:block;font-size:clamp(16px,2vw,22px);font-weight:900;color:#fff;line-height:1.15}
+.dbStat.wide{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(90deg,rgba(255,43,214,.18),rgba(43,243,255,.08))}
+.dbStat.wide b{font-size:clamp(22px,3vw,32px);color:#ffe14a;text-shadow:0 0 12px rgba(255,225,74,.6)}
+.dbStat.wide.new{border-color:#ffe14a;box-shadow:0 0 18px rgba(255,225,74,.45)}
+.newbest{display:none;font-size:11px;font-weight:900;letter-spacing:.1em;color:#1a0a00;background:linear-gradient(#fff27a,#ffb020);padding:3px 8px;border-radius:4px;transform:rotate(-4deg);white-space:nowrap;animation:nbPulse .8s infinite alternate}
+.dbStat.wide.new .newbest{display:inline-block}
+@keyframes nbPulse{from{box-shadow:0 0 4px #ffe14a;transform:rotate(-4deg) scale(1)}to{box-shadow:0 0 18px #ffe14a;transform:rotate(-4deg) scale(1.08)}}
+.dbBadges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.bdg{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:900;letter-spacing:.1em;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#778;background:rgba(255,255,255,.04)}
+.bdg.on{color:#1a1000;background:linear-gradient(#ffe680,#ffae2b);border-color:#fff2b0;box-shadow:0 0 12px rgba(255,190,60,.55)}
+.bdg.apex.on{color:#fff;background:linear-gradient(90deg,#7a2bff,#ff3fa4);border-color:#e0b0ff;box-shadow:0 0 14px rgba(190,80,255,.7)}
+.bdg.new{animation:nbPulse .7s infinite alternate}
+.bdg em{font-style:normal;font-size:8px;background:#ff2b4a;color:#fff;padding:0 4px;border-radius:3px}
+.dbBtns{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:10px}
+#restartBtn{font-size:clamp(18px,2.4vw,26px);padding:11px 34px;background:linear-gradient(#ff4ae0,#a51fd8);box-shadow:0 0 0 0 rgba(255,60,220,.7);animation:goPulse 1.1s infinite}
+@keyframes goPulse{0%{box-shadow:0 0 0 0 rgba(255,60,220,.65),0 0 18px rgba(255,60,220,.5)}70%{box-shadow:0 0 0 14px rgba(255,60,220,0),0 0 26px rgba(255,60,220,.6)}100%{box-shadow:0 0 0 0 rgba(255,60,220,0),0 0 18px rgba(255,60,220,.5)}}
+#titleBtn{font-size:15px;padding:9px 20px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.45);letter-spacing:.2em}
+#restartBtn.wait{filter:saturate(.5) brightness(.8);animation:none}
+.dbHint{margin-top:6px;font-size:11px;letter-spacing:.08em;opacity:.75}
+#trophies{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+#trophies:empty{display:none}
+#trophies .bdg{font-size:10px;padding:2px 8px}
+#odBadge{display:none;margin-top:6px;font-size:12px;font-weight:900;letter-spacing:.14em;color:#0a1a22;background:linear-gradient(90deg,#ffe14a,#7ffcff,#ffe14a);background-size:200% 100%;padding:3px 8px;border-radius:5px;text-align:center;animation:odFlow 1.2s linear infinite,odGlow .8s infinite alternate}
+@keyframes odFlow{to{background-position:-200% 0}}
+@keyframes odGlow{from{box-shadow:0 0 6px #7ffcff}to{box-shadow:0 0 18px #ffe14a,0 0 28px #7ffcff}}
+body.overdrive #odBadge{display:block}
+body.overdrive #reloadfill{background:linear-gradient(90deg,#ffe14a,#7ffcff)}
+#banner.victory .big{color:#fff6b0;text-shadow:0 0 26px #ffb020,0 0 50px #ff6a00,0 4px 0 #000;animation:vicPop .6s cubic-bezier(.2,1.5,.4,1) both}
+#banner.apexvic .big{color:#fff;text-shadow:0 0 26px #b060ff,0 0 50px #ffd23f,0 4px 0 #000}
+@keyframes vicPop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+#cineCard.apex{border-left-color:#ffd23f;background:linear-gradient(90deg,rgba(30,8,50,.86),rgba(20,6,40,.55) 70%,rgba(10,4,16,0))}
+#cineCard.apex .tag{background:linear-gradient(90deg,#ffd23f,#ff8a1f);color:#1a0a00}
+#cineCard.apex .jp{color:#d9a6ff;text-shadow:0 0 14px #a040ff}
+#cineCard.apex .nm{background:linear-gradient(180deg,#fffbe0,#ffd23f 55%,#ff9a1f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(3px 3px 0 #7a2bff) drop-shadow(0 0 18px rgba(255,200,60,.7))}
+#cineCard.apex .stats .thr b{color:#ffd23f;text-shadow:0 0 8px #ffb020}
+#cine.apex .lbt{color:#e0b0ff}
+#story.apex .vig{background:radial-gradient(ellipse at 50% 40%,rgba(120,60,255,.08) 30%,rgba(70,10,120,.55) 70%,rgba(120,60,0,.5) 100%);animation:redpulse 1.1s ease-in-out infinite}
+@media (max-height:520px),(max-width:760px){
+ #debrief{width:98vw;max-height:98vh;padding:6px 12px 6px;border-radius:10px}
+ .dbHead{padding-bottom:3px;margin-bottom:6px}
+ .dbKick{font-size:8px;letter-spacing:.24em}
+ #debrief h1{font-size:24px}
+ #dbSub{font-size:9px;margin-top:1px}
+ .dbGrid{grid-template-columns:auto minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+ .dbRank{min-width:80px}
+ .stamp{width:70px;height:70px;border-width:3px}.stamp b{font-size:40px}.stamp.s2 b{font-size:32px}
+ .rankT{font-size:9px;margin-top:4px;letter-spacing:.1em}.rankL{font-size:7px}
+ .dbComms{padding:6px;gap:8px}
+ .dbPort{width:76px;height:76px}
+ .dbWho{font-size:9px}
+ #dbLine{font-size:11.5px;line-height:1.28;margin-top:2px}
+ .dbStats{gap:4px}
+ .dbStat{padding:2px 6px}.dbStat span{font-size:7.5px}.dbStat b{font-size:14px}
+ .dbStat.wide b{font-size:19px}.newbest{font-size:9px;padding:2px 6px}
+ .dbBadges{margin-top:5px;gap:4px}.bdg{font-size:8.5px;padding:2px 7px}
+ .dbBtns{margin-top:5px;gap:8px}
+ #restartBtn{font-size:16px;padding:6px 22px}#titleBtn{font-size:12px;padding:5px 14px}
+ .dbHint{margin-top:3px;font-size:9px}
+}
+
 </style>
 </head>
 <body>
@@ -216,6 +308,7 @@ button.mini.off{opacity:.6;border-style:dashed}
   <div class="row" id="hptext"></div>
   <div class="row" id="civtext"></div>
   <div class="row" id="citytext"></div>
+  <div id="odBadge">⚡ OVERDRIVE ONLINE</div>
  </div>
  <div id="tr" class="panel"><div id="score">0</div><div class="row" id="wavetext"></div><div class="row" id="kaijutext"></div></div>
  <div id="bossbar"><div class="lbl" id="bossname">BOSS</div><div class="bar"><div id="bossfill"></div></div></div>
@@ -257,10 +350,27 @@ button.mini.off{opacity:.6;border-style:dashed}
  <button id="startBtn">DEPLOY</button>
  <div class="small">🎮 Controller? Press A / &#x2715; or Start &middot; 📱 On a phone: tap DEPLOY (goes fullscreen, landscape)</div>
  <div class="opts"><button class="mini" id="fsBtn">&#x26F6; Fullscreen</button><button class="mini" id="qualityBtn">Graphics</button><button class="mini" id="storyBtn">Story: ON</button></div>
- <div class="small">Green crates repair your tank. Every 4th wave brings something BIG.</div>
+ <div id="trophies"></div>
+ <div class="small">Green crates repair your tank. Every 4th wave brings something BIG — and from Wave 8, something APEX.</div>
 </div></div>
 <div id="pause" class="overlay" style="display:none"><div class="card"><h1>PAUSED</h1><p>Take a breath. The kaiju will wait.</p><button id="resumeBtn">RESUME</button><div class="small">🎮 Start or A to resume</div><div class="opts"><button class="mini" id="qualityBtn2">Graphics</button><button class="mini" id="muteBtn">Sound: ON (M)</button><button class="mini" id="storyBtn2">Story: ON</button><button class="mini fsb" id="fsBtn2" style="display:none">&#x26F6; FULL SCREEN</button></div><div class="small" id="fsHint" style="display:none"></div><div class="small">Switching graphics restarts the game.</div></div></div>
-<div id="over" class="overlay" style="display:none"><div class="card"><h1>TANK DESTROYED<small>THE CITY MOURNS</small></h1><table id="stats"></table><button id="restartBtn">REDEPLOY</button><div class="small">🎮 A / Start to redeploy</div></div></div>
+<div id="over" class="overlay" style="display:none"><div id="debrief">
+ <div class="dbHead"><div class="dbKick">怪獣防衛局 · KAIJU DEFENSE BUREAU · AFTER-ACTION REPORT</div><h1>MISSION DEBRIEF</h1><div id="dbSub">TANK DESTROYED</div></div>
+ <div class="dbGrid">
+  <div class="dbRank"><div class="stamp"><b id="dbGrade">D</b></div><div class="rankT" id="dbRankT"></div><div class="rankL">RANK</div></div>
+  <div class="dbComms" id="dbComms"><div class="dbPort" id="dbPort"><div class="scan"></div><div class="live">● COMMS</div></div><div class="dbMsg"><div class="dbWho" id="dbWho"></div><p id="dbLine"></p></div></div>
+  <div class="dbStats">
+   <div class="dbStat wide" id="dbScoreBox"><div><span>SCORE</span><b id="dbScore">0</b></div><i class="newbest">★ NEW BEST!</i></div>
+   <div class="dbStat"><span>BEST</span><b id="dbBest">0</b></div>
+   <div class="dbStat"><span>WAVE</span><b id="dbWave">1</b></div>
+   <div class="dbStat"><span>KAIJU DOWN</span><b id="dbKills">0</b></div>
+   <div class="dbStat"><span>BOSSES</span><b id="dbBoss">0</b></div>
+  </div>
+ </div>
+ <div class="dbBadges" id="dbBadges"></div>
+ <div class="dbBtns"><button id="restartBtn">↻ ONE MORE SORTIE</button><button id="titleBtn">TITLE</button></div>
+ <div class="dbHint" id="dbHint"></div>
+</div></div>
 <div id="cine"><div class="vig"></div><div class="lb top"><div class="lbt" id="cineTop"></div></div><div class="lb bot"><div class="lbt skip" id="cineSkip"></div></div>
  <div id="cineCard"><div class="tag" id="cineTag"></div><div class="jp" id="cineJp"></div><div class="nm" id="cineName"></div><div class="ep" id="cineEp"></div><div class="stats" id="cineStats"></div><div class="more" id="cineMore"></div></div>
  <div id="cineFlash"></div></div>
@@ -270,7 +380,7 @@ button.mini.off{opacity:.6;border-style:dashed}
  <div id="stFlash"></div></div>
 <div id="radio"><div class="rp" id="radioPort"></div><div><b id="radioName"></b><span id="radioTxt"></span></div></div>
 <div id="toast"></div>
-<div class="ver">KAIJU TANK v0.6</div>
+<div class="ver">KAIJU TANK v0.7</div>
 <div id="rotate" class="overlay" style="display:none"><div class="card"><div class="ico">📱</div><h1 style="font-size:28px">Rotate to landscape</h1><p style="display:block">Kaiju Tank plays sideways. Turn your phone.</p></div></div>
 <div id="loading">Loading Three.js&hellip;</div>
 <script type="module">
@@ -1018,10 +1128,11 @@ const tracers = []; for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(trac
 let tracerI = 0;
 function fireCannon() {
   const mz = muzzle.getWorldPosition(new V3()); const dir = aimPoint.clone().sub(mz).normalize();
-  const mesh = new THREE.Mesh(shellGeo, shellMat); mesh.position.copy(mz); scene.add(mesh);
-  shells.push({ p: mz.clone(), v: dir.clone().multiplyScalar(175), life: 2, mesh });
-  burst(mz, 12, { speed: 6, size: .8 }); for (let i = 0; i < 6; i++) fires.spawn(mz.x, mz.y, mz.z, dir.x * rand(10, 25), dir.y * 15, dir.z * rand(10, 25), rand(.6, 1.1), '#ffd27a', .25);
-  puff(mz, 4, '#8a8480', .7, 3, 1.2); flash(mz, '#ffc070', 60, .1);
+  const od = overdrive;
+  const mesh = new THREE.Mesh(od ? odShellGeo : shellGeo, od ? odShellMat : shellMat); mesh.position.copy(mz); scene.add(mesh);
+  shells.push({ p: mz.clone(), v: dir.clone().multiplyScalar(od ? 200 : 175), life: 2, mesh, od });
+  burst(mz, 12, { speed: 6, size: .8 }); for (let i = 0; i < 6; i++) fires.spawn(mz.x, mz.y, mz.z, dir.x * rand(10, 25), dir.y * 15, dir.z * rand(10, 25), rand(.6, 1.1), od ? (i % 2 ? '#7ffcff' : '#ffe14a') : '#ffd27a', .25);
+  puff(mz, 4, '#8a8480', .7, 3, 1.2); flash(mz, od ? '#9ffcff' : '#ffc070', od ? 90 : 60, .1);
   addTrauma(.3); tank.recoil = 1; sfx.cannon(); rumble(.55, .35, 140); tank.speed -= Math.sign(dir.x * Math.sin(tank.heading) + dir.z * Math.cos(tank.heading)) * 2.5;
   panicAt(tank.pos.x, tank.pos.z, 14);
 }
@@ -1044,7 +1155,7 @@ function updateShells(dt) {
     const hit = castRay(s.p, dir, len, { props: true, civs: true });
     if (hit.type || s.life <= 0) {
       const pt = s.p.clone().addScaledVector(dir, hit.type ? hit.t : len);
-      if (hit.type === 'kaiju') { damageKaiju(hit.obj, 55, 'player', pt); popText(pt, 'HIT', '#ffe14a', 16); }
+      if (hit.type === 'kaiju') { damageKaiju(hit.obj, s.od ? 69 : 55, 'player', pt); popText(pt, s.od ? 'OVERDRIVE HIT' : 'HIT', s.od ? '#7ffcff' : '#ffe14a', s.od ? 18 : 16); }
       else if (hit.type === 'building') damageBuilding(hit.obj, 70, 'player', pt);
       else if (hit.type === 'prop') destroyProp(hit.obj, 'player');
       else if (hit.type === 'civ') killCiv(hit.obj, 'player', dir.x, dir.z);
@@ -1052,7 +1163,7 @@ function updateShells(dt) {
       scene.remove(s.mesh); shells.splice(i, 1); continue;
     }
     s.p.addScaledVector(s.v, dt); s.mesh.position.copy(s.p);
-    fires.spawn(s.p.x, s.p.y, s.p.z, 0, 0, 0, .35, '#ffb050', .15);
+    fires.spawn(s.p.x, s.p.y, s.p.z, 0, 0, 0, s.od ? .5 : .35, s.od ? (Math.random() < .5 ? '#7ffcff' : '#ffe14a') : '#ffb050', .15);
   }
   for (const t of tracers) if (t.t > 0) { t.t -= dt; if (t.t <= 0) t.m.visible = false; }
   for (let i = eShells.length - 1; i >= 0; i--) {
@@ -1082,7 +1193,7 @@ function updateTank(dt) {
   const desY = Math.atan2(aimPoint.x - tank.pos.x, aimPoint.z - tank.pos.z); const df = angDiff(desY, tank.turretYaw); tank.turretYaw += clamp(df, -7 * dt, 7 * dt);
   const hd = Math.max(d2(aimPoint.x, aimPoint.z, tank.pos.x, tank.pos.z), 1); tank.pitch = clamp(Math.atan2(aimPoint.y - 2.3, hd), -.15, .95);
   tank.reload -= dt; tank.mgCd -= dt; tank.recoil = Math.max(0, tank.recoil - dt * 4);
-  if (ctl.cannon && tank.reload <= 0) { fireCannon(); tank.reload = .6; }
+  if (ctl.cannon && tank.reload <= 0) { fireCannon(); tank.reload = reloadTime(); }
   if (ctl.mg && tank.mgCd <= 0) { fireMG(); tank.mgCd = .075; }
   if (gameTime - tank.lastHit > 4 && tank.hp < tank.maxHp) tank.hp = Math.min(tank.maxHp, tank.hp + 4 * dt);
   if (Math.abs(tank.speed) > 6 && Math.random() < .5) smokes.spawn(tank.pos.x - fx * 3 + rand(-1.5, 1.5), .3, tank.pos.z - fz * 3, rand(-1, 1), .5, rand(-1, 1), rand(.5, 1), '#b0a596', 1);
@@ -1215,6 +1326,7 @@ function spawnKaiju(type, quiet) {
   const k = Object.assign(m, { type, name: D.name, hp: D.hp * hs, maxHp: D.hp * hs, radius: D.radius, speed: D.speed * (1 + .03 * (wave - 1)), score: D.score, cityLust: D.lust, pos: m.G.position, heading: Math.atan2(-x, -z), t: rand(0, 10), flash: 0, flashOn: false, state: 'walk', st: 0, cdA: rand(2, 5), cdB: rand(4, 8), target: { tank: true }, retarget: rand(1, 3), dying: false, dt: 0, walk: 0, lastSw: 1, flying: type === 'moth', orbit: rand(0, 6), boss: type === 'boss', s: type === 'boss' ? 2.1 : type === 'lizard' ? 1.35 : 1, beamAim: new V3(), bite: 0 });
   k.spheres = m.spheres.map(s => ({ o: s.o, r: s.r, c: new V3() }));
   k.pos.set(x, k.flying ? 24 : 0, z); k.G.rotation.y = k.heading; scene.add(k.G);
+  if (type === 'boss' && isApexWave(wave)) apexify(k);
   if (D.bar) { const el = document.createElement('div'); el.className = 'khp'; el.style.width = D.bar + 'px'; el.innerHTML = '<b></b>'; barsEl.appendChild(el); k.bar = el; k.barFill = el.firstChild; }
   kaijus.push(k);
   if (type !== 'spawn' && !quiet) { sfx.roar(type === 'boss' ? .6 : type === 'crab' ? 1.3 : type === 'moth' ? 2 : 1, .5); }
@@ -1298,6 +1410,7 @@ function updLizard(k, dt) {
   if (moving) k.walk += dt * k.speed * .42 / s;
   const sw = Math.sin(k.walk); P.legs[0].rotation.x = sw * .45; P.legs[1].rotation.x = -sw * .45; P.body.position.y = 8.5 * s + Math.abs(Math.cos(k.walk)) * .4 * s;
   P.tail.forEach((seg, i) => { seg.rotation.y = Math.sin(k.t * 1.7 - i * .7) * .16; }); P.head.rotation.x = Math.sin(k.t * 1.3) * .06;
+  if (k.apex && k.state !== 'charge') k.parts.spineM.emissiveIntensity = 1.6 + Math.sin(k.t * 6) * .7;
   if (moving && Math.sign(sw) !== k.lastSw) { k.lastSw = Math.sign(sw); footstep(k); }
 }
 function updCrab(k, dt) {
@@ -1375,6 +1488,7 @@ function killKaiju(k) {
   for (let i = 0; i < 45 * k.s; i++) chunks.spawn(c.x + rand(-3, 3), c.y + rand(-3, 3), c.z + rand(-3, 3), rand(-14, 14), rand(5, 22), rand(-14, 14), rand(.5, 1.6) * k.s, pick([k.blood, k.blood, k.skin, '#ffffff']), rand(3, 5));
   for (let i = 0; i < (k.boss ? 6 : 3); i++) spawnPickup(k.pos.x + rand(-8, 8), k.pos.z + rand(-8, 8));
   k.side = pick([-1, 1]); k.vy = 0;
+  if (k.boss) bossDefeated(k);
 }
 function updDying(k, dt) {
   k.dt += dt; const s = k.s;
@@ -1638,15 +1752,18 @@ function startCine(k, o) {
   // card
   const H = (id, v) => { $(id).innerHTML = v; };
   const wv = String(o.wave).padStart(2, '0');
-  H('cineTop', (o.boss ? 'BOSS WAVE ' + wv + ' \u00B7 巨大怪獣接近中' : '第' + o.wave + '波 \u00B7 WAVE ' + wv + ' \u00B7 怪獣警報 KAIJU ALERT'));
-  H('cineTag', I.des + ' \u00B7 怪獣指定 KAIJU DESIGNATION'); H('cineJp', I.jp); H('cineName', KDEF[k.type].name); H('cineEp', I.ep);
-  H('cineStats', '<span class="thr">THREAT CLASS <b>' + I.thr + '</b></span><span>HEIGHT <b>' + I.hgt + '</b></span><span>SIGNATURE <b>' + I.sig + '</b></span>');
-  const more = []; if (o.more > 0) more.push('+' + o.more + ' MORE KAIJU INBOUND'); if (k.type === 'moth') more.push('\u25B2 SAM SITE AUTHORIZED \u2014 DRIVE INTO ITS RING'); H('cineMore', more.join(' \u00B7 '));
+  const apex = !!k.apex, t12 = apex && apexTier(o.wave) >= 1;
+  $('cineCard').classList.toggle('apex', apex); $('cine').classList.toggle('apex', apex);
+  H('cineTop', apex ? '⚡ APEX BOSS WAVE ' + wv + ' · 極限警報 APEX ALERT ⚡' : (o.boss ? 'BOSS WAVE ' + wv + ' \u00B7 巨大怪獣接近中' : '第' + o.wave + '波 \u00B7 WAVE ' + wv + ' \u00B7 怪獣警報 KAIJU ALERT'));
+  H('cineTag', (apex ? 'KJ-Ω+' : I.des) + ' \u00B7 怪獣指定 KAIJU DESIGNATION'); H('cineJp', apex ? '極・龍王オメガ' : I.jp); H('cineName', apex ? k.name : KDEF[k.type].name); H('cineEp', apex ? (t12 ? 'The Cataclysm-Crowned Dragon King Returns' : 'The Apex Dragon King Breaks the Bay') : I.ep);
+  H('cineStats', '<span class="thr">THREAT CLASS <b>' + (apex ? 'CATACLYSM CLASS' : I.thr) + '</b></span><span>HEIGHT <b>' + (apex ? '38 m · 61,000 t' : I.hgt) + '</b></span><span>SIGNATURE <b>' + I.sig + '</b></span>');
+  const more = []; if (o.more > 0) more.push('+' + o.more + ' MORE KAIJU INBOUND'); if (apex) more.push('⚡ OVERDRIVE SHELLS ONLINE'); if (k.type === 'moth') more.push('\u25B2 SAM SITE AUTHORIZED \u2014 DRIVE INTO ITS RING'); H('cineMore', more.join(' \u00B7 '));
   $('cineCard').classList.remove('show'); $('cine').style.display = 'block'; void $('cine').offsetWidth; $('cine').classList.add('on'); document.body.classList.add('cine');
   c.skipTxt = skipText(); $('cineSkip').textContent = c.skipTxt;
   // sound + beats per archetype
   const at = (t, fn) => c.ev.push({ t, fn });
   at(.5, () => $('cineCard').classList.add('show'));
+  if (apex) { at(.15, () => { flashCine(.85); sfx.thunder(); c.shake = 1; }); at(1.1, () => { flashCine(.6); sfx.thunder(); }); at(2.6, () => { flashCine(.45); }); }
   if (arch === 'boss') { sfx.siren(); at(.25, () => sfx.stinger('boss')); at(.7, () => cStomp(c, 1)); at(1.4, () => cStomp(c, 1)); at(2.0, () => { sfx.roar(.5, 1); c.shake = .9; flashCine(.35); rumble(1, 1, 700); }); }
   else if (arch === 'wide') { sfx.sirenShort(); at(.2, () => sfx.stinger('stomper')); at(.9, () => cStomp(c, .8)); at(1.8, () => { sfx.roar(k.type === 'crab' ? 1.3 : .8, 1); c.shake = .6; }); }
   else if (arch === 'stomper') { at(.05, () => sfx.stinger('stomper')); at(.35, () => cStomp(c, .9)); at(.95, () => cStomp(c, .9)); at(1.45, () => { sfx.roar(.8, 1); c.shake = .7; flashCine(.25); rumble(.9, .8, 600); }); }
@@ -1884,6 +2001,11 @@ const SCRIPTS = {
   boss: { top: '地震警報 · SEISMIC ALERT · MAGNITUDE: OFF THE CHART', sub: 'ALL CHANNELS', beats: [
     { who: 'kenji', ex: 'excited', shot: 'quake', text: 'Seismographs just maxed out… then the needle snapped off. Something enormous is climbing out of the bay!' },
     { who: 'rei', ex: 'urgent', shot: 'bossLook', text: 'Three waves down, TETSU-01. This one ends the city or ends the nightmare. Kurogane, engage!' }
+  ] },
+  apex: { top: '極限警報 · APEX ALERT · SEISMIC CLASS: BEYOND OMEGA', sub: 'ALL CHANNELS · PRIORITY ZERO', beats: [
+    { who: 'kenji', ex: 'excited', shot: 'quake', text: 'Director, the seismic readings are off every scale we own. That’s not an aftershock… an APEX-class specimen just breached the bay!' },
+    { who: 'rei', ex: 'urgent', shot: 'bossLook', text: 'Apex RYūō Omega. Bigger, brighter, angrier than anything on record. TETSU-01, you’re the only one who’s made it this far.' },
+    { who: 'kenji', ex: 'excited', shot: 'hero', text: 'So I’m cutting the governor on your main gun — superheated rounds online, kid! Prototype OVERDRIVE SHELLS: faster reload, harder hits. Go make history!' }
   ] }
 };
 const RADIO = {
@@ -1902,7 +2024,7 @@ Object.assign(sfx, {
 const STORY_GRACE = .35, TYPE_CPS = 48;
 const storyKey = LOW ? null : new THREE.PointLight(0xbfe6ff, 0, 34, 1.4); if (storyKey) scene.add(storyKey);
 const storyRim = LOW ? null : new THREE.PointLight(0xff3d8b, 0, 30, 1.4); if (storyRim) scene.add(storyRim);
-const TICKER = { opening: 'HOSHIZORA-CHŌ · POP. 48,210 · EVACUATION 63% · BRIDGES: DOWN · MAGLEV: OFFLINE · DEFENSE CORPS: “REGROUPING” · TYPE-99 KUROGANE: ONLINE · DRIVER: TETSU-01 (MOTOR POOL)', sam: 'KDB ENGINEERING · MOBILE SAM: EXPERIMENTAL · CHASSIS: RAMEN DELIVERY VAN (REQUISITIONED) · WARRANTY: VOID · COFFEE LEVEL: CRITICAL', boss: 'SEISMIC NETWORK: SATURATED · BAY SENSORS: OFFLINE · KAIJU CLASS S DETECTED · ALL UNITS: ENGAGE · ALL CIVILIANS: SHELTER NOW' };
+const TICKER = { opening: 'HOSHIZORA-CHŌ · POP. 48,210 · EVACUATION 63% · BRIDGES: DOWN · MAGLEV: OFFLINE · DEFENSE CORPS: “REGROUPING” · TYPE-99 KUROGANE: ONLINE · DRIVER: TETSU-01 (MOTOR POOL)', sam: 'KDB ENGINEERING · MOBILE SAM: EXPERIMENTAL · CHASSIS: RAMEN DELIVERY VAN (REQUISITIONED) · WARRANTY: VOID · COFFEE LEVEL: CRITICAL', apex: 'SEISMIC NETWORK: OFFLINE · BAY SENSORS: MELTED · APEX-CLASS SIGNATURE · PROTOTYPE OVERDRIVE SHELLS: AUTHORIZED · ALL CIVILIANS: SHELTER NOW', boss: 'SEISMIC NETWORK: SATURATED · BAY SENSORS: OFFLINE · KAIJU CLASS S DETECTED · ALL UNITS: ENGAGE · ALL CIVILIANS: SHELTER NOW' };
 let story = null; const storySeen = {};
 const _st1 = new V3(), _st2 = new V3(), _st3 = new V3(), _st4 = new V3();
 function storyHint() { return inputMode === 'pad' ? 'A next \u00B7 B skip' : inputMode === 'touch' ? 'TAP next \u00B7 SKIP \u25B6\u25B6' : 'SPACE / CLICK next \u00B7 ESC skip'; }
@@ -1919,7 +2041,7 @@ function startStory(id, o) {
   storyFreeze(); if (cine) endCine(false); if (document.pointerLockElement) document.exitPointerLock();
   $('stTop').innerHTML = escH(S.top) + ' <span class="sub">\u25CF ' + escH(S.sub) + '</span>';
   $('stTick').innerHTML = '<span>' + escH(TICKER[id] || '') + ' \u00B7 </span><span>' + escH(TICKER[id] || '') + ' \u00B7 </span>';
-  const el = $('story'); el.classList.toggle('red', id === 'boss'); el.style.display = 'block'; void el.offsetWidth; el.classList.add('on'); document.body.classList.add('story');
+  const el = $('story'); el.classList.toggle('red', id === 'boss'); el.classList.toggle('apex', id === 'apex'); el.style.display = 'block'; void el.offsetWidth; el.classList.add('on'); document.body.classList.add('story');
   $('radio').classList.remove('show');
   sfx.commsOpen(); storyBeat(0);
   return true;
@@ -2009,6 +2131,7 @@ function updateStory(rdt, rawDt) {
   if (!st.cam) { st.cam = _st1.clone(); st.look = _st2.clone(); st.fov = fv; }
   else { const k = 1 - Math.exp(-Math.max(rdt, wd) * 2.6); st.cam.lerp(_st1, k); st.look.lerp(_st2, k); st.fov = lerp(st.fov, fv, k); }
   st.shake = Math.max(0, st.shake - rdt * (st.id === 'boss' ? .35 : 1.5)); const sh = st.shake * st.shake;
+  if (st.id === 'apex') { st.fxT -= rdt; if (st.fxT <= 0) { st.fxT = rand(.5, 1.1); flashStory(Math.random() < .5 ? '#e8dcff' : '#fff1b0', .55); sfx.thunder(); st.shake = Math.max(st.shake, .8); rumble(.7, .8, 350); } }
   if (st.id === 'boss') { st.fxT -= rdt; if (st.fxT <= 0) { st.fxT = rand(.7, 1.3); const sp = st.o.spot; if (sp) { flash(_st4.set(sp.x, 10, sp.z), '#ff2b4a', 6, 1); for (let i = 0; i < 6; i++) smokes.spawn(sp.x + rand(-10, 10), rand(1, 6), sp.z + rand(-10, 10), 0, rand(2, 5), 0, 4, '#5a3a3a', 3); } st.shake = Math.max(st.shake, .55); sfx.stomp(.6); rumble(.4, .6, 250); } }
   camera.position.copy(st.cam); camera.position.x += rand(-1, 1) * sh * .5; camera.position.y += rand(-1, 1) * sh * .5; camera.position.z += rand(-1, 1) * sh * .5;
   camera.lookAt(st.look); camera.rotation.z += rand(-1, 1) * sh * .02; camera.fov = st.fov; camera.updateProjectionMatrix();
@@ -2016,7 +2139,7 @@ function updateStory(rdt, rawDt) {
     const fade = Math.min(1, st.clock / .6);
     _st4.copy(st.cam).sub(st.F).setY(0); const L = _st4.length() || 1; _st4.divideScalar(L);
     storyKey.position.copy(st.F).addScaledVector(_st4, 6).addScaledVector(st.R, 3).setY(5.5); storyKey.intensity = 3.2 * fade;
-    storyRim.position.copy(st.F).addScaledVector(_st4, -6).setY(4); storyRim.intensity = (st.id === 'boss' ? 5 : 3) * fade; storyRim.color.set(st.id === 'sam' ? 0x2bf3ff : st.id === 'boss' ? 0xff2b2b : 0xff3d8b);
+    storyRim.position.copy(st.F).addScaledVector(_st4, -6).setY(4); storyRim.intensity = (st.id === 'boss' ? 5 : 3) * fade; storyRim.color.set(st.id === 'sam' ? 0x2bf3ff : st.id === 'apex' ? 0xffb020 : st.id === 'boss' ? 0xff2b2b : 0xff3d8b);
   }
 }
 function samShowcase(dt) {
@@ -2049,6 +2172,154 @@ $('stSkip').onclick = e => { e.stopPropagation(); storySkip('btn'); };
 // free the mouse cursor during cutscenes so SKIP is clickable (re-locked on exit)
 document.addEventListener('pointerlockchange', () => { if (story && document.pointerLockElement) document.exitPointerLock(); });
 
+
+// ================= v0.7: MISSION DEBRIEF, MILESTONE BADGES, BOSS VICTORIES, APEX BOSSES =================
+let bossKills = 0, overdrive = false, overT = 0, apexLight = null;
+const OD_RELOAD = .39; // ~35% quicker than the stock .6 s
+const reloadTime = () => overdrive ? OD_RELOAD : .6;
+const isApexWave = n => n >= 8 && n % 4 === 0;
+const apexTier = n => Math.max(0, Math.round((n - 8) / 4)); // 0 = wave 8, 1 = wave 12 ...
+function apexName(n) { const t = apexTier(n); return t <= 0 ? 'APEX RYŪŌ OMEGA' : t === 1 ? 'APEX RYŪŌ OMEGA MK-II' : 'APEX RYŪŌ OMEGA MK-' + (t + 1) + ' CATACLYSM'; }
+const BADGES = [
+  { id: 'omegaChallenger', label: 'OMEGA CHALLENGER', ico: '\u{1F396}\uFE0F' },
+  { id: 'omegaSlayer', label: 'OMEGA SLAYER', ico: '\u2694\uFE0F' },
+  { id: 'apexWitness', label: 'APEX WITNESS', ico: '\u26A1', apex: true },
+  { id: 'apexConqueror', label: 'APEX CONQUEROR', ico: '\u{1F451}', apex: true }
+];
+function loadBadges() { try { const o = JSON.parse(lsGet('kaijuBadges') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+let badges = loadBadges(); const runNewBadges = [];
+function unlockBadge(id) { if (badges[id]) return false; badges[id] = Date.now(); lsSet('kaijuBadges', JSON.stringify(badges)); runNewBadges.push(id); return true; }
+let bestScore = Math.max(0, parseInt(lsGet('kaijuBest') || '0', 10) || 0);
+function renderTrophies() {
+  const el = $('trophies'); if (!el) return; const got = BADGES.filter(b => badges[b.id]);
+  el.innerHTML = got.length ? '<span class="lbl" style="align-self:center">KDB MEDALS</span>' + got.map(b => '<span class="bdg on' + (b.apex ? ' apex' : '') + '">' + b.ico + ' ' + b.label + '</span>').join('') : '';
+}
+renderTrophies();
+// ---------- overdrive weapon buff ----------
+function setOverdrive(on) {
+  on = !!on; if (on === overdrive) return; overdrive = on; document.body.classList.toggle('overdrive', on);
+  if (on) { banner('\u26A1 OVERDRIVE SHELLS ONLINE', 'PROTOTYPE SUPERHEATED ROUNDS \u00B7 FASTER RELOAD \u00B7 +25% CANNON DAMAGE', 3); sfx.overdrive(); rumble(.6, .9, 500); }
+}
+const odShellMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#bffcff').multiplyScalar(2.2) });
+const odShellGeo = new THREE.SphereGeometry(.46, 10, 8);
+// ---------- apex visuals ----------
+function apexify(k) {
+  k.apex = true; k.name = apexName(wave); k.G.scale.setScalar(1.16); k.radius *= 1.16; k.s *= 1.16;
+  k.score = Math.round(k.score * 1.6); k.hp = k.maxHp = k.hp * 1.15;
+  const P = k.parts, sp = P.spineM;
+  sp.color.set('#ffd23f'); sp.emissive.set('#ffb020'); sp.userData.em.copy(sp.emissive); P.apexBase = 1.6;
+  const vio = kmat('#b060ff', { emissive: new THREE.Color('#9a3cff'), emissiveIntensity: 2.2 });
+  // crackling violet secondary spines flanking the molten-gold dorsal row
+  for (let i = 0; i < 6; i++) for (const sd of [-1, 1]) { const m = mesh(P.body, CONE4, vio, sd * .9 * 2.1, (-2 + i * 1.4) * 2.1, (-3.9 + i * .45) * 2.1, .22 * 2.1, (2.2 - Math.abs(i - 3) * .3) * 2.1, 1.1 * 2.1); m.rotation.x = -.5; m.rotation.z = sd * .55; }
+  // glowing crown on the head
+  const crown = new THREE.Group(); P.head.add(crown);
+  for (let i = -2; i <= 2; i++) { const h = (i === 0 ? 4.2 : Math.abs(i) === 1 ? 3.2 : 2.2) * 2.1; const c = mesh(crown, CONE4, i % 2 ? vio : sp, i * 1.25, 1.3 * 2.1 + h / 2, -.6 * 2.1, .42 * 2.1, h, .42 * 2.1); c.rotation.z = -i * .22; c.rotation.x = -.25; }
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(4.6 * 2.1, .22 * 2.1, 8, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd23f').multiplyScalar(1.8), transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.rotation.x = Math.PI / 2 - .3; halo.position.set(0, 1.6 * 2.1, -.4 * 2.1); P.head.add(halo);
+  P.apexHalo = halo; P.apexVio = vio; k.mats.push(vio);
+  if (!LOW) { apexLight = apexLight || (() => { const l = new THREE.PointLight(0xffb040, 0, 90, 1.3); scene.add(l); return l; })(); }
+  k.apexT = 0;
+}
+function updateApexFx(dt) {
+  const k = kaijus.find(q => q.apex);
+  if (apexLight) {
+    if (k && !k.removed) { apexLight.position.copy(k.parts.head.getWorldPosition(_v5)).add(_v6.set(0, 6, 0)); const pulse = .5 + .5 * Math.sin(gameTime * 5 + (cine ? cine.t * 3 : 0)); apexLight.intensity = (k.dying ? 2 : 9) + pulse * 7 + (Math.random() < .04 ? 14 : 0); apexLight.color.set(Math.sin(gameTime * 2.3) > 0 ? 0xffb040 : 0xa050ff); }
+    else apexLight.intensity = Math.max(0, apexLight.intensity - dt * 20);
+  }
+  if (k && k.parts.apexHalo) { k.parts.apexHalo.rotation.z += dt * 1.4; k.parts.apexHalo.material.opacity = .55 + .35 * Math.sin(performance.now() / 180); k.parts.apexVio.emissiveIntensity = 1.6 + Math.sin(performance.now() / 120) * .9; }
+}
+// ---------- boss defeated celebration ----------
+function bossDefeated(k) {
+  bossKills++; addScore(k.apex ? 3000 : 2000, null);
+  const healed = Math.min(80, tank.maxHp - tank.hp); if (!tank.dead) tank.hp = Math.min(tank.maxHp, tank.hp + 80);
+  const bn = $('banner'); bn.classList.add('victory'); bn.classList.toggle('apexvic', !!k.apex);
+  banner(k.apex ? '\u26A1 APEX BOSS DEFEATED \u26A1' : '\u2605 BOSS DEFEATED \u2605', k.name + ' DOWN!  +' + (k.apex ? 3000 : 2000) + (tank.dead ? '' : '  \u00B7  EMERGENCY HULL REPAIR +' + Math.round(healed)), 4.2);
+  setTimeout(() => { bn.classList.remove('victory', 'apexvic'); }, 4600);
+  sfx.fanfare(!!k.apex); rumble(1, .8, 700);
+  if (k.apex) unlockBadge('apexConqueror'); else if (wave <= 4 || !k.apex) unlockBadge('omegaSlayer');
+  const line = k.apex ? pick(['APEX-CLASS DOWN! I\u2026 I need to sit down. TETSU-01, that was legendary!', 'You dropped an APEX?! Engineering is naming a wrench after you, kid!']) : pick(['RY\u016A\u014C OMEGA is down! The whole bureau is on its feet, TETSU-01!', 'Boss neutralized! Emergency repair crews, patch up the Kurogane \u2014 and somebody get this mechanic a medal.']);
+  setTimeout(() => radioText(k.apex ? 'kenji' : 'rei', 'excited', line, true), 2600);
+}
+// radio pill with arbitrary text (victory callouts); force = show even with Story OFF is NOT used: keep Story toggle respected
+function radioText(who, ex, text, force) {
+  if ((!STORY_ON && !force) || state !== 'play' || tank.dead || story || cine) return; const C = CAST[who];
+  const el = $('radio'); el.style.setProperty('--cc', C.col); $('radioPort').innerHTML = portrait(who, ex, 'rd');
+  $('radioName').textContent = '\u{1F4FB} ' + C.short; $('radioTxt').textContent = text;
+  el.classList.add('show'); sfx.commsBlip(); for (let i = 0; i < 5; i++) setTimeout(() => sfx.bleep(who), 120 + i * 90);
+  clearTimeout(radioTO); radioTO = setTimeout(() => el.classList.remove('show'), 5600);
+}
+Object.assign(sfx, {
+  fanfare(apex) {
+    const seq = apex ? [392, 523, 659, 784, 1046, 1318] : [523, 659, 784, 1046];
+    seq.forEach((f, i) => setTimeout(() => { sTone('square', f, f, .16, .09); sTone('sawtooth', f / 2, f / 2, .18, .06); }, i * 110));
+    setTimeout(() => { [523, 659, 784, 1046].forEach(f => { sTone('square', f, f, .9, .07); sTone('triangle', f * 2, f * 2, .8, .04); }); sTone('sine', 130, 60, .8, .5); }, seq.length * 110 + 40);
+  },
+  overdrive() { sTone('sawtooth', 110, 880, .7, .12, .05); [880, 1108, 1318, 1760].forEach((f, i) => setTimeout(() => sTone('square', f, f * 1.02, .14, .07), 500 + i * 80)); },
+  thunder() { sNoise(.9, 3000, 60, .55, 'lowpass'); sTone('sine', 60, 20, 1.1, .6); }
+});
+// ---------- mission debrief (game over) ----------
+const DEBRIEF = {
+  early: [
+    ['kenji', 'excited', 'Hull took a beating, kid \u2014 use BOOST to break their line and keep moving! I\u2019ve got a fresh Kurogane warmed up.'],
+    ['kenji', 'grumpy', 'Don\u2019t sweat the dents. Every ace started by getting flattened. Fresh tank\u2019s on the lift \u2014 one more sortie?'],
+    ['rei', 'calm', 'A rough first sortie, TETSU-01, but you\u2019re still standing. Grab a fresh Kurogane and show them what the motor pool can do.']
+  ],
+  sam: [
+    ['kenji', 'excited', 'Those moths giving you trouble? Park in my SAM ring \u2014 the ramen van melts NEON-YAGA in one shot! Get back out there!'],
+    ['rei', 'calm', 'You made it to the flyers, TETSU-01. Use Morita\u2019s\u2026 ramen-van SAM, keep moving, and try again. The city needs you.']
+  ],
+  omega: [
+    ['rei', 'calm', 'You stood toe-to-toe with an Omega-class kaiju. Few pilots ever do. One more sortie, TETSU-01 \u2014 finish what you started.'],
+    ['rei', 'urgent', 'RY\u016A\u014C OMEGA noticed you. Good \u2014 that means you hurt it. Aim for the glowing spines and keep your distance from its beam. Go again!'],
+    ['kenji', 'excited', 'You made the Dragon King bleed, kid! Keep circling it, pound the back spines, and it\u2019ll fall. I believe in you!']
+  ],
+  slain: [
+    ['rei', 'calm', 'You actually dropped RY\u016A\u014C OMEGA. The whole bureau is cheering \u2014 ready to push further?'],
+    ['kenji', 'excited', 'Omega slayer! The townsfolk are painting your tank on the shelter walls. Let\u2019s see how deep this endless night goes!']
+  ],
+  apex: [
+    ['rei', 'urgent', 'An Apex-class sighting and you held the line. You\u2019re officially a KDB legend, TETSU-01!'],
+    ['kenji', 'excited', 'APEX territory?! Most pilots never even see one. Overdrive shells, molten spines, pure legend \u2014 one more sortie!'],
+    ['rei', 'calm', 'You pushed past the Omega into Apex waters. Whatever happens next, Hoshizora-ch\u014D will remember TETSU-01.']
+  ]
+};
+function debriefTier() { return wave >= 8 ? 'apex' : (bossKills >= 1 || wave >= 5) ? 'slain' : wave >= 4 ? 'omega' : wave >= 3 ? 'sam' : 'early'; }
+const RANKS = { D: ['ROOKIE MECHANIC', '#b8c0d0'], C: ['STREET BRAWLER', '#6ad0ff'], B: ['KAIJU HUNTER', '#7dff8a'], A: ['KUROGANE ACE', '#ff9a3c'], S: ['OMEGA SLAYER', '#ffd23f'], 'S+': ['APEX LEGEND', '#d98cff'] };
+function rankOf() {
+  if (wave >= 8) return 'S+';
+  if (bossKills >= 1 || wave >= 5) return 'S';
+  if (wave >= 4) return 'A';
+  if (wave >= 3 || kills >= 14) return 'B';
+  if (wave >= 2 || score >= 1500) return 'C';
+  return 'D';
+}
+let debriefInfo = null;
+function showDebrief() {
+  state = 'over'; overT = performance.now(); if (document.pointerLockElement) document.exitPointerLock();
+  if (wave >= 4) unlockBadge('omegaChallenger'); if (wave >= 8) unlockBadge('apexWitness');
+  const prevBest = bestScore, newBest = score > bestScore; if (newBest) { bestScore = score; lsSet('kaijuBest', String(bestScore)); }
+  const tier = debriefTier(), [who, ex, line] = pick(DEBRIEF[tier]), C = CAST[who], rk = rankOf(), [rt, rc] = RANKS[rk];
+  const db = $('debrief'); db.classList.toggle('nostory', !STORY_ON); db.style.setProperty('--cc', C.col); db.style.setProperty('--rc', rc);
+  $('dbSub').textContent = 'TANK DESTROYED \u00B7 SORTIE ENDED AT WAVE ' + String(wave).padStart(2, '0') + (tier === 'apex' ? ' \u00B7 APEX ZONE' : '');
+  $('dbGrade').textContent = rk; $('dbGrade').parentElement.classList.toggle('s2', rk.length > 1); $('dbRankT').textContent = rt;
+  $('dbPort').querySelector('.pt')?.remove(); $('dbPort').insertAdjacentHTML('afterbegin', portrait(who, ex, 'db'));
+  $('dbWho').textContent = '\u{1F4FB} ' + (who === 'kenji' ? 'CHIEF ENGINEER KENJI “SPARKS” MORITA' : C.name);
+  $('dbLine').textContent = STORY_ON ? '\u201C' + line + '\u201D' : line;
+  $('dbScore').textContent = score.toLocaleString(); $('dbBest').textContent = Math.max(bestScore, prevBest).toLocaleString();
+  $('dbWave').textContent = wave; $('dbKills').textContent = kills; $('dbBoss').textContent = bossKills;
+  $('dbScoreBox').classList.toggle('new', newBest);
+  $('dbBadges').innerHTML = BADGES.map(b => { const on = !!badges[b.id], nw = runNewBadges.includes(b.id); return '<span class="bdg' + (on ? ' on' : '') + (b.apex ? ' apex' : '') + (nw ? ' new' : '') + '">' + (on ? b.ico : '\u{1F512}') + ' ' + b.label + (nw ? '<em>NEW</em>' : '') + '</span>'; }).join('');
+  $('dbHint').innerHTML = inputMode === 'pad' ? '\u{1F3AE} A / Start: one more sortie \u00B7 B: title' : inputMode === 'touch' ? '\u{1F4F1} Tap ONE MORE SORTIE to redeploy' : '\u2328 Enter / Space: one more sortie \u00B7 Esc: title';
+  $('restartBtn').classList.add('wait'); setTimeout(() => $('restartBtn').classList.remove('wait'), OVER_GRACE * 1000);
+  $('over').style.display = 'flex';
+  debriefInfo = { tier, who, line, rank: rk, newBest, score, best: bestScore, wave, kills, bossKills };
+  renderTrophies(); sfx.commsOpen();
+}
+const OVER_GRACE = .55;
+const overReady = () => state === 'over' && (performance.now() - overT) / 1000 >= OVER_GRACE;
+function retrySortie() { if (state !== 'over') return; try { sessionStorage.setItem('kaijuRetry', '1'); } catch (e) { } location.reload(); }
+function toTitle() { if (state !== 'over') return; try { sessionStorage.removeItem('kaijuRetry'); } catch (e) { } location.reload(); }
+
 // ================= WAVES =================
 let waveState = 'idle', interT = 0, spawnQ = [], spawnT = 0;
 function waveDef(n) {
@@ -2064,13 +2335,18 @@ function waveDef(n) {
 const seenK = {};
 function startWave() {
   wave++; spawnQ = waveDef(wave); spawnT = 0; waveState = 'active';
-  const boss = spawnQ.includes('boss'), bigs = spawnQ.filter(t => t !== 'spawn');
+  if (wave >= 4) unlockBadge('omegaChallenger'); if (wave >= 8) unlockBadge('apexWitness');
+  const boss = spawnQ.includes('boss'), bigs = spawnQ.filter(t => t !== 'spawn'), apex = boss && isApexWave(wave);
+  if (!apex && overdrive) setOverdrive(false);
   const feat = boss ? 'boss' : bigs.includes('moth') && (wave === 3 || !seenK.moth) ? 'moth' : bigs[0];
   if (!feat) { banner('WAVE ' + wave, '怪獣警報 — KAIJU ALERT', 3); sfx.siren(); return; }
   seenK[feat] = true; spawnQ.splice(spawnQ.indexOf(feat), 1);
-  const o = { wave, boss, more: bigs.length - 1, multi: !boss && bigs.length >= 2 };
-  if (boss && STORY_ON && !storySeen.boss) { o.spot = introSpot(); if (startStory('boss', { spot: o.spot, then: () => { if (state !== 'play' || tank.dead) return; const k = spawnKaiju(feat, true); startCine(k, o); } })) return; } // v0.6 story beat
-  const k = spawnKaiju(feat, true); startCine(k, o); // v0.5 cinematic intro
+  const o = { wave, boss, apex, more: bigs.length - 1, multi: !boss && bigs.length >= 2 };
+  const goCine = () => { if (state !== 'play' || tank.dead) return; if (apex) setOverdrive(true); const k = spawnKaiju(feat, true); startCine(k, o); };
+  if (apex && STORY_ON && !storySeen.apex) { o.spot = introSpot(); if (startStory('apex', { spot: o.spot, then: goCine })) return; }
+  if (boss && STORY_ON && !storySeen.boss) { o.spot = introSpot(); if (startStory('boss', { spot: o.spot, then: goCine })) return; }
+  if (apex) setOverdrive(true);
+  const k = spawnKaiju(feat, true); startCine(k, o);
 }
 function updateWaves(dt) {
   if (waveState === 'active') {
@@ -2087,11 +2363,7 @@ function killTank() {
   explode(_v5.set(tank.pos.x, 1.5, tank.pos.z), 9, 0, 'none'); burst(tank.pos, 40, { speed: 14, size: 2 });
   for (let i = 0; i < 30; i++) chunks.spawn(tank.pos.x, 2, tank.pos.z, rand(-10, 10), rand(6, 20), rand(-10, 10), rand(.4, 1.3), pick(['#55664c', '#23262b', '#ff9f1c']), 5);
   turret.position.y = 4; turret.rotation.z = .8; tankG.traverse(o => { if (o.material && o.material.color) { o.material = o.material.clone(); o.material.color.multiplyScalar(.3); } });
-  setTimeout(() => {
-    state = 'over'; if (document.pointerLockElement) document.exitPointerLock();
-    $('stats').innerHTML = [['Score', score], ['Wave reached', wave], ['Kaiju destroyed', kills], ['Civilians saved', saved], ['Civilians lost', lost], ['Buildings lost to kaiju', bldLost]].map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
-    $('over').style.display = 'flex';
-  }, 2600);
+  setTimeout(showDebrief, 2600);
 }
 
 // ================= CIVILIAN UPDATE =================
@@ -2176,7 +2448,7 @@ function updateHUD(dt) {
   const alive = buildings.filter(b => !b.ind && b.alive && !b.collapsing).length; setText('citytext', 'City integrity ' + Math.round(alive / TOTAL_BLD * 100) + '%');
   setText('score', score.toLocaleString()); setText('wavetext', 'WAVE ' + wave + (waveState === 'clear' ? '  ·  next in ' + Math.ceil(interT) : ''));
   setText('kaijutext', 'KAIJU REMAINING ' + (kaijus.filter(k => !k.dying).length + spawnQ.length));
-  $('reloadfill').style.width = (clamp(1 - tank.reload / .6, 0, 1) * 100) + '%';
+  $('reloadfill').style.width = (clamp(1 - tank.reload / reloadTime(), 0, 1) * 100) + '%';
   hitmT -= dt; $('hitm').style.opacity = hitmT > 0 ? 1 : 0;
   vignT -= dt; $('vign').style.boxShadow = 'inset 0 0 160px rgba(255,0,0,' + clamp(vignT, 0, .6) + ')';
   bannerT -= dt; if (bannerT <= 0) $('banner').style.opacity = 0;
@@ -2192,7 +2464,7 @@ function updateHUD(dt) {
 // ================= INPUT LAYER (v0.3) =================
 // Keyboard/mouse, gamepad and touch all write into one shared control state (ctl).
 // The game logic only reads ctl.* and calls actions.*, so every input source behaves identically.
-const VERSION = 'v0.6';
+const VERSION = 'v0.7';
 const ctl = { move: 0, turn: 0, cannon: false, mg: false, boost: false, lookX: 0, lookY: 0 };
 let inputMode = IS_TOUCH ? 'touch' : 'kb', rumbleT = 0, toastT = 0, lastTouchT = -1e9, wasLocked = false;
 const recentTouch = () => performance.now() - lastTouchT < 1000;
@@ -2211,7 +2483,7 @@ function applyInputClasses() {
 }
 const actions = {
   pause() { if (state === 'play' && !tank.dead) { if (paused) resume(); else pauseGame(); } },
-  confirm(src) { if (state === 'title') startGame(src); else if (state === 'over') location.reload(); else if (paused) resume(); },
+  confirm(src) { if (state === 'title') startGame(src); else if (state === 'over') { if (overReady()) retrySortie(); } else if (paused) resume(); },
   recenter() { if (state === 'play' && !paused) { camYaw = tank.heading; camPitch = -.2; } }
 };
 function toast(msg) { const el = $('toast'); el.textContent = msg; el.style.opacity = 1; toastT = 2.5; }
@@ -2229,7 +2501,8 @@ addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
   if (e.code === 'KeyP' || e.code === 'Escape') actions.pause();
   if (e.code === 'KeyM' && !e.repeat) toggleMute();
-  if (e.code === 'Enter' && state !== 'play') actions.confirm('kb');
+  if ((e.code === 'Enter' || e.code === 'NumpadEnter' || (e.code === 'Space' && state === 'over')) && state !== 'play' && !e.repeat) actions.confirm('kb');
+  if (e.code === 'Escape' && state === 'over' && overReady()) toTitle();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseL = mouseR = false; });
@@ -2271,6 +2544,7 @@ function pollPad(dt) {
   if (story && !paused) { if (state === 'play') { if (pressed(1)) storySkip('pad'); else if (pressed(0) || pressed(9)) storyAdvance('pad'); } }
   else if (cine && !paused) { if (state === 'play' && (pressed(0) || pressed(1) || pressed(9))) cineSkip('pad'); }
   else if (state !== 'play' && (pressed(0) || pressed(9))) actions.confirm('pad');
+  else if (state === 'over' && pressed(1) && overReady()) toTitle();
   else if (state === 'play') {
     if (pressed(9)) actions.pause(); else if (paused && pressed(0)) actions.confirm('pad');
     if (pressed(3)) actions.recenter();
@@ -2423,7 +2697,8 @@ for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEve
 function pauseGame() { paused = true; syncFsBtn(); $('pause').style.display = 'flex'; mouseL = mouseR = false; TCH.aims.clear(); TCH.stick = null; stickRest(); if (document.pointerLockElement) document.exitPointerLock(); }
 function resume() { if (IS_TOUCH && innerHeight > innerWidth * 1.05) return; paused = false; $('pause').style.display = 'none'; lockPointer(); }
 $('resumeBtn').onclick = () => resume();
-$('restartBtn').onclick = () => location.reload();
+$('restartBtn').onclick = e => { e.stopPropagation(); retrySortie(); };
+$('titleBtn').onclick = e => { e.stopPropagation(); toTitle(); };
 function startGame(src) {
   if (state !== 'title') return; initAudio(); if (AC && AC.state === 'suspended') AC.resume();
   if (src === 'touch' || (IS_TOUCH && src !== 'pad')) { setInputMode('touch'); goFullscreen(); }
@@ -2453,22 +2728,23 @@ function frame(now) {
     updateCivs(rdt); updateWorld(rdt, titleT); syncTank(); placeSun(0, 0);
   } else if (!paused && story) {
     updateStory(rdt, rawDt); if (story && story.id === 'sam') samShowcase(Math.max(rdt, Math.min(rawDt, .1))); updateKaijusCine(rdt); updateCivs(rdt); updateCollapses(rdt); updateWorld(rdt, gameTime); syncTank();
-    if (story) placeSun(story.F.x, story.F.z); else placeSun(tank.pos.x, tank.pos.z);
+    updateApexFx(rdt); if (story) placeSun(story.F.x, story.F.z); else placeSun(tank.pos.x, tank.pos.z);
   } else if (!paused && cine) {
-    updateCine(rdt); updateKaijusCine(rdt); updateCivs(rdt); updateCollapses(rdt); updateWorld(rdt, gameTime); syncTank();
+    updateCine(rdt); updateKaijusCine(rdt); updateApexFx(rdt); updateCivs(rdt); updateCollapses(rdt); updateWorld(rdt, gameTime); syncTank();
     if (cine) placeSun(cine.P.x, cine.P.z); else placeSun(tank.pos.x, tank.pos.z);
   } else if (!paused) {
     if (slowT > 0) { slowT -= rdt; if (slowT <= 0) timeScale = 1; }
     const dt = rdt * timeScale; gameTime += dt;
     updateTank(dt); updateShells(dt); updateKaijus(dt); updateSAM(dt); updateCivs(dt); updateCollapses(dt); updatePickups(dt); updateWorld(dt, gameTime);
     if (state === 'play') updateWaves(dt);
-    syncTank(); updateCamera(rdt); blendCineCamera(rdt); placeSun(tank.pos.x, tank.pos.z); updateHUD(rdt); updateSamHUD();
+    syncTank(); updateCamera(rdt); blendCineCamera(rdt); placeSun(tank.pos.x, tank.pos.z); updateHUD(rdt); updateSamHUD(); updateApexFx(rdt);
   }
   renderer.render(scene, camera);
 }
 $('loading').style.display = 'none'; $('title').style.display = 'flex';
+try { if (sessionStorage.getItem('kaijuRetry') === '1') { sessionStorage.removeItem('kaijuRetry'); startGame(IS_TOUCH ? 'touch' : inputMode); } } catch (e) { }
 requestAnimationFrame(frame);
-window.__game = { get story() { return story ? { id: story.id, i: story.i, n: story.S.beats.length, done: story.done, who: story.who, clock: story.clock } : null; }, storyAdvance, storySkip, get storyOn() { return STORY_ON; }, toggleStory, get storySeen() { return storySeen; }, hurt: a => damageTank(a), _radio: id => radio(id), _portrait: (w, e) => portrait(w, e, 'pv' + w + e), get radioShown() { return document.getElementById('radio').classList.contains('show'); }, get cine() { return cine; }, cineSkip, get cineBlend() { return cineBlend; }, get waveState() { return waveState; }, debugWave(n) { if (story) endStory(true, true); if (cine) endCine(true); for (const k of kaijus) { scene.remove(k.G); if (k.bar) k.bar.remove(); if (k.parts.beam) { scene.remove(k.parts.beam); if (k.beamSnd) k.beamSnd.stop(); } } kaijus.length = 0; spawnQ.length = 0; for (const e of eShells) scene.remove(e.mesh); eShells.length = 0; wave = n - 1; waveState = 'clear'; interT = .01; }, get keys() { return keys; }, get mouseL() { return mouseL; }, get sam() { return sam; }, samDamage, launchSAM, camera, PITCH_MAX, missiles, samSpot, get samKills() { return samKills; }, get state() { return state; }, tank, kaijus, buildings, civs, startGame, spawnKaiju, damageTank, get paused() { return paused; }, get inputMode() { return inputMode; }, get camYaw() { return camYaw; }, version: VERSION, pad, ctl, touch: TCH, quality: QUALITY, isTouch: IS_TOUCH, get camPitch() { return camPitch; }, setAim(y, p) { camYaw = y; camPitch = p; }, get score() { return score; }, get wave() { return wave; }, get fps() { return fps; }, renderer };
+window.__game = { get bossKills() { return bossKills; }, get overdrive() { return overdrive; }, get bestScore() { return bestScore; }, get badges() { return Object.assign({}, badges); }, get debrief() { return state === 'over' ? debriefInfo : null; }, get overReady() { return overReady(); }, retrySortie, killKaiju, setOverdrive, isApexWave, get kills() { return kills; }, get apex() { const k = kaijus.find(q => q.apex); return k ? { name: k.name, hp: k.hp, scale: k.G.scale.x } : null; }, get story() { return story ? { id: story.id, i: story.i, n: story.S.beats.length, done: story.done, who: story.who, clock: story.clock } : null; }, storyAdvance, storySkip, get storyOn() { return STORY_ON; }, toggleStory, get storySeen() { return storySeen; }, hurt: a => damageTank(a), _radio: id => radio(id), _portrait: (w, e) => portrait(w, e, 'pv' + w + e), get radioShown() { return document.getElementById('radio').classList.contains('show'); }, get cine() { return cine; }, cineSkip, get cineBlend() { return cineBlend; }, get waveState() { return waveState; }, debugWave(n) { if (story) endStory(true, true); if (cine) endCine(true); for (const k of kaijus) { scene.remove(k.G); if (k.bar) k.bar.remove(); if (k.parts.beam) { scene.remove(k.parts.beam); if (k.beamSnd) k.beamSnd.stop(); } } kaijus.length = 0; spawnQ.length = 0; for (const e of eShells) scene.remove(e.mesh); eShells.length = 0; wave = n - 1; waveState = 'clear'; interT = .01; }, get keys() { return keys; }, get mouseL() { return mouseL; }, get sam() { return sam; }, samDamage, launchSAM, camera, PITCH_MAX, missiles, samSpot, get samKills() { return samKills; }, get state() { return state; }, tank, kaijus, buildings, civs, startGame, spawnKaiju, damageTank, get paused() { return paused; }, get inputMode() { return inputMode; }, get camYaw() { return camYaw; }, version: VERSION, pad, ctl, touch: TCH, quality: QUALITY, isTouch: IS_TOUCH, get camPitch() { return camPitch; }, setAim(y, p) { camYaw = y; camPitch = p; }, get score() { return score; }, get wave() { return wave; }, get fps() { return fps; }, renderer };
 </script>
 </body>
 </html>

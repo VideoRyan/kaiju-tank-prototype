@@ -1,4 +1,4 @@
-# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.7 (Mission Debrief & Apex Bosses)
+# 怪獣戦車 KAIJU TANK — Neo-Shōwa 2049 (prototype) — v0.8 (Dynamic Procedural BGM)
 
 A third-person tank vs. kaiju browser game set in a procedurally generated Japanese small town with near-future touches.
 It is one codebase, a single `index.html` built on Three.js r160, that plays on **desktop (keyboard + mouse), controllers (Gamepad API) and phones/tablets (touch)**. There are no image or sound assets: all textures, signs and sounds are generated in code. The only extra files are small PWA helpers (manifest, service worker, SVG icons).
@@ -32,6 +32,8 @@ Click **DEPLOY** (or press **A / ✕ / Start** on a controller, or tap it on a t
 | Right click (hold) / E | Coaxial machine gun |
 | Shift | Boost (also lets you ram buildings, props and small kaiju) |
 | P / Esc | Pause |
+| M | Sound ON/OFF (master mute for SFX + music) |
+| N | Music ON/OFF (background music only) |
 | Drive into the ▲ SAM ring | Anti-air missile vs flying kaiju (all input methods) |
 
 ### Controller (Gamepad API, standard mapping: Xbox / PlayStation / generic)
@@ -128,6 +130,26 @@ The prompt matches your input device. There's a 0.35 s grace period, and held ke
 - **Apex boss event from Wave 8:** every 4th wave from wave 8 on (8, 12, 16…) is an **APEX RYŪŌ OMEGA** (later MK-II, MK-III…), THREAT CLASS *CATACLYSM CLASS*, larger and tougher, with a 3-beat Apex alert story briefing (skipped when Story is OFF) and an Apex intro card.
 - **⚡ Overdrive Shells:** on Apex waves the Kurogane gets prototype overdrive shells with a faster reload (0.39 s instead of 0.6 s) and a **⚡ OVERDRIVE ONLINE** HUD badge. Defeating an Apex boss shows ⚡ APEX BOSS DEFEATED ⚡ (+3000) and unlocks APEX CONQUEROR.
 
+## Dynamic Procedural BGM (v0.8)
+
+All background music is synthesized live with the Web Audio API, the same way as the sound effects. There are no audio files, so music works offline and on GitHub Pages.
+
+- **Tracks:**
+  - **Title:** atmospheric retro-Tokyo neon pad with a gentle arpeggio. It starts after your first click, key press, tap or controller button, because browsers only allow audio after a user gesture.
+  - **Story briefings (opening & SAM):** cinematic military mood with a deep sub-pad, a heartbeat bass pulse, minor-9th chords and a sonar-like arpeggio.
+  - **Boss & Apex briefings:** tenser ostinato with timpani, low brass hits and a high tension shimmer, more intense for the Apex alert.
+  - **Monster intros:** tokusatsu brass and timpani tension swell that sits under the roar and stinger.
+  - **Gameplay (city):** one 122 BPM grid with three layers that crossfade in real time:
+    - *Quiet city cruise:* mellow electric-piano chords, walking synth bass and brushed hi-hats while you drive quiet streets far from kaiju or between waves.
+    - *Kaiju battle:* driving drums, octave bass and a heroic synth-brass lead fade in as you get within about 65 m of a kaiju (full battle music by about 28 m), or whenever you fire, take damage or hit a kaiju. A ~5.5 s combat-heat hold keeps the music from dropping mid-fight. Afterwards it eases back to the cruise.
+    - *Boss / Apex escalation:* while RYŪŌ OMEGA is alive, double-time timpani and percussion plus a soaring counter-melody are added. Against APEX RYŪŌ OMEGA a bright overdriven arpeggio joins in.
+  - **Game Over (Mission Debrief):** warm, hopeful heroic cadence with "one more sortie" energy.
+- **Mixing:** music runs through its own bus, low-pass filter and compressor into the shared master, so it stays under cannon blasts, roars and voice bleeps. It ducks about 4–5 dB during monster-intro roars/stingers and while story dialogue is typing, then recovers smoothly. All mode and layer changes are smooth fades.
+- **Timing:** a lookahead step sequencer (schedules ~150 ms ahead every 50 ms) keeps timing steady regardless of frame rate. It stops while paused, while the tab is hidden, or while music is off.
+- **Controls:** **♪ Music: ON/OFF** buttons on the title screen and in the pause menu (saved in the browser, default ON), the **N** key, and `?music=0|1` as a one-load URL override. **M** / **Sound: ON/OFF** still mutes everything (sound effects and music). Pausing stops the music and lowers its level; resuming brings it back.
+- **Polish:** the controls hint is hidden while the Game Over debrief is showing, so it no longer overlaps the debrief card on wide phone screens (e.g. 915×412).
+- **Debug:** `window.__game.bgm` reports `{ enabled, muted, running, mode, intensity, bossLevel, unlocked, gains: { cruise, battle, boss } }`.
+
 ## Gameplay
 
 - **Waves** of kaiju with rising difficulty. A boss wave arrives every 4th wave.
@@ -167,6 +189,13 @@ The prompt matches your input device. There's a 0.35 s grace period, and held ke
 - The Gamepad API generally needs a secure context. http://localhost and file:// are fine; a plain-http LAN IP may not expose controllers.
 
 ## Changelog
+
+### v0.8 (2026-12-25) — Dynamic Procedural BGM
+- New self-contained procedural music engine: title theme, story briefing themes (normal and urgent boss/Apex), monster-intro tension swells, dynamic city-cruise → kaiju-battle → boss/Apex gameplay layers, and a hopeful Game Over theme.
+- Smooth crossfades, gentle ducking under roars and dialogue bleeps, and a lookahead scheduler that stops when paused, hidden or muted.
+- ♪ Music: ON/OFF toggle on the title screen and pause menu (saved), N shortcut, `?music=0|1` override; M master mute still silences everything. Audio unlocks on the first click, key, tap or controller input, including on the title screen.
+- Controls hint hidden on the Game Over debrief (fixes overlap on 915×412 phone landscape).
+- Service-worker cache bumped to `kaiju-tank-v0.8`.
 
 ### v0.7 (2026-12-23) — Mission Debrief & Apex Bosses
 - New **Mission Debrief** Game Over screen with rank stamp, score / best / NEW BEST, wave, kaiju and bosses, milestone badges, and an encouraging comms line from Takahashi or Kenji based on how far the run got.

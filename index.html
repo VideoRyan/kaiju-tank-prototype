@@ -82,6 +82,7 @@ body.touchmode #touchui{display:block}
 #tb-pause{left:calc(224px + env(safe-area-inset-left))}#tb-fs{left:calc(276px + env(safe-area-inset-left))}
 #aimhint{position:absolute;right:26%;top:42%;font-size:12px;letter-spacing:2px;opacity:.6;transition:opacity .6s;pointer-events:none;text-shadow:0 1px 2px #000}
 body.touchmode #minimap{top:calc(98px + env(safe-area-inset-top));bottom:auto;width:110px;height:110px}
+body.over #help,body.over #aimhint{display:none!important}/* v0.8: no hint overlap on the Game Over debrief */
 body.touchmode #help{left:50%;transform:translateX(-50%);bottom:auto;top:calc(58px + env(safe-area-inset-top));text-align:center;max-width:44vw;font-size:11px}
 body.touchmode #tl{left:calc(12px + env(safe-area-inset-left))}
 #rotate{z-index:60;background:#120c1c}
@@ -349,11 +350,11 @@ body.overdrive #reloadfill{background:linear-gradient(90deg,#ffe14a,#7ffcff)}
  </table>
  <button id="startBtn">DEPLOY</button>
  <div class="small">🎮 Controller? Press A / &#x2715; or Start &middot; 📱 On a phone: tap DEPLOY (goes fullscreen, landscape)</div>
- <div class="opts"><button class="mini" id="fsBtn">&#x26F6; Fullscreen</button><button class="mini" id="qualityBtn">Graphics</button><button class="mini" id="storyBtn">Story: ON</button></div>
+ <div class="opts"><button class="mini" id="fsBtn">&#x26F6; Fullscreen</button><button class="mini" id="qualityBtn">Graphics</button><button class="mini" id="storyBtn">Story: ON</button><button class="mini" id="musicBtn">&#x266A; Music: ON</button></div>
  <div id="trophies"></div>
  <div class="small">Green crates repair your tank. Every 4th wave brings something BIG — and from Wave 8, something APEX.</div>
 </div></div>
-<div id="pause" class="overlay" style="display:none"><div class="card"><h1>PAUSED</h1><p>Take a breath. The kaiju will wait.</p><button id="resumeBtn">RESUME</button><div class="small">🎮 Start or A to resume</div><div class="opts"><button class="mini" id="qualityBtn2">Graphics</button><button class="mini" id="muteBtn">Sound: ON (M)</button><button class="mini" id="storyBtn2">Story: ON</button><button class="mini fsb" id="fsBtn2" style="display:none">&#x26F6; FULL SCREEN</button></div><div class="small" id="fsHint" style="display:none"></div><div class="small">Switching graphics restarts the game.</div></div></div>
+<div id="pause" class="overlay" style="display:none"><div class="card"><h1>PAUSED</h1><p>Take a breath. The kaiju will wait.</p><button id="resumeBtn">RESUME</button><div class="small">🎮 Start or A to resume</div><div class="opts"><button class="mini" id="qualityBtn2">Graphics</button><button class="mini" id="muteBtn">Sound: ON (M)</button><button class="mini" id="storyBtn2">Story: ON</button><button class="mini" id="musicBtn2">&#x266A; Music: ON</button><button class="mini fsb" id="fsBtn2" style="display:none">&#x26F6; FULL SCREEN</button></div><div class="small" id="fsHint" style="display:none"></div><div class="small">Switching graphics restarts the game.</div></div></div>
 <div id="over" class="overlay" style="display:none"><div id="debrief">
  <div class="dbHead"><div class="dbKick">怪獣防衛局 · KAIJU DEFENSE BUREAU · AFTER-ACTION REPORT</div><h1>MISSION DEBRIEF</h1><div id="dbSub">TANK DESTROYED</div></div>
  <div class="dbGrid">
@@ -380,7 +381,7 @@ body.overdrive #reloadfill{background:linear-gradient(90deg,#ffe14a,#7ffcff)}
  <div id="stFlash"></div></div>
 <div id="radio"><div class="rp" id="radioPort"></div><div><b id="radioName"></b><span id="radioTxt"></span></div></div>
 <div id="toast"></div>
-<div class="ver">KAIJU TANK v0.7</div>
+<div class="ver">KAIJU TANK v0.8</div>
 <div id="rotate" class="overlay" style="display:none"><div class="card"><div class="ico">📱</div><h1 style="font-size:28px">Rotate to landscape</h1><p style="display:block">Kaiju Tank plays sideways. Turn your phone.</p></div></div>
 <div id="loading">Loading Three.js&hellip;</div>
 <script type="module">
@@ -655,11 +656,13 @@ function flash(p, color, intensity, dur) { const f = flashes[flashI]; flashI = (
 let AC = null, master, noiseBuf, MUTED = lsGet('kaijuMute') === '1';
 function applyMute() { if (master) master.gain.value = MUTED ? 0 : .5; const b = document.getElementById('muteBtn'); if (b) b.textContent = 'Sound: ' + (MUTED ? 'OFF' : 'ON') + ' (M)'; }
 function toggleMute() { MUTED = !MUTED; lsSet('kaijuMute', MUTED ? '1' : '0'); applyMute(); }
+// v0.8: first user gesture unlocks audio (title BGM)
 function initAudio() {
   if (AC) return;
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = MUTED ? 0 : .5;
     const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; master.connect(comp); comp.connect(AC.destination);
+    bgmBuild();
     noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   } catch (e) { AC = null; }
 }
@@ -705,6 +708,290 @@ const sfx = {
     return { stop() { const t2 = AC.currentTime; g.gain.setTargetAtTime(.0001, t2, .08); o.stop(t2 + .5); o2.stop(t2 + .5); } };
   }
 };
+
+// ================= v0.8: DYNAMIC PROCEDURAL BGM =================
+// 100% synthesized with Web Audio (no audio files). Shares the SFX AudioContext.
+const MUSIC_Q = new URLSearchParams(location.search).get('music');
+let MUSIC_ON = MUSIC_Q === '0' ? false : MUSIC_Q === '1' ? true : lsGet('kaiju_tank_music') !== '0';
+const bgm = {
+  ready: false, mode: 'title', applied: null, intensity: 0, target: 0, bossLevel: 0, heat: 0, near: 1e9,
+  timer: null, nextT: 0, step: 0, bar: 0, apexStory: false, duckUntil: 0, duckHold: 0, duckLvl: 1, duckApplied: 1,
+  master: null, duck: null, pauseG: null, musG: null, lp: null, comp: null, modeG: {}, stemG: {}, apexG: null, dly: null,
+  scheduled: 0
+};
+const BGM_BPM = { title: 84, story: 96, storyUrgent: 126, intro: 100, city: 122, over: 76 };
+const BGM_MODE_LVL = { title: .8, story: .9, storyUrgent: .95, intro: .9, city: 1, over: .85 };
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+// D natural minor family progressions (MIDI note numbers)
+const CH = {
+  Dm9: [50, 53, 57, 60, 64], Bb: [46, 50, 53, 58, 62], F: [45, 53, 57, 60, 65], C: [48, 52, 55, 60, 64],
+  Gm9: [43, 53, 58, 62, 65], A7: [45, 52, 55, 61, 64], Edim: [40, 52, 55, 58, 62]
+};
+const PROG_CITY = ['Dm9', 'Bb', 'F', 'C', 'Dm9', 'Bb', 'Gm9', 'A7'];
+const PROG_TITLE = ['Dm9', 'Bb', 'Gm9', 'A7'];
+const PROG_STORY = ['Dm9', 'Dm9', 'Bb', 'A7'];
+const PROG_OVER = ['Bb', 'F', 'Gm9', 'Dm9', 'Bb', 'C', 'Dm9', 'Dm9'];
+const MEL_BATTLE = [
+  [62, 0, 65, 0, 69, 0, 0, 67, 65, 0, 0, 0, 62, 0, 0, 0],
+  [70, 0, 0, 69, 70, 0, 65, 0, 62, 0, 0, 0, 0, 0, 65, 67],
+  [69, 0, 0, 0, 72, 0, 69, 0, 65, 0, 0, 0, 69, 0, 67, 65],
+  [67, 0, 64, 0, 62, 0, 64, 0, 67, 0, 0, 0, 0, 0, 0, 0],
+  [74, 0, 72, 0, 69, 0, 0, 72, 74, 0, 0, 0, 77, 0, 76, 74],
+  [74, 0, 0, 70, 0, 0, 74, 0, 77, 0, 74, 0, 70, 0, 0, 0],
+  [70, 0, 74, 0, 77, 0, 0, 0, 74, 0, 70, 0, 67, 0, 70, 0],
+  [69, 0, 0, 0, 73, 0, 0, 0, 76, 0, 73, 0, 69, 0, 67, 64]
+];
+const MEL_BOSS = [
+  [81, 0, 0, 77, 0, 0, 74, 0, 77, 0, 0, 81, 0, 0, 0, 0],
+  [82, 0, 0, 77, 0, 0, 74, 0, 70, 0, 74, 0, 77, 0, 0, 0],
+  [81, 0, 0, 0, 84, 0, 0, 81, 77, 0, 0, 0, 72, 0, 0, 0],
+  [79, 0, 76, 0, 73, 0, 76, 0, 79, 0, 0, 0, 0, 0, 0, 0],
+  [86, 0, 0, 81, 0, 0, 77, 0, 81, 0, 0, 86, 0, 0, 84, 81],
+  [82, 0, 0, 0, 86, 0, 82, 0, 77, 0, 0, 0, 82, 0, 0, 0],
+  [82, 0, 79, 0, 77, 0, 74, 0, 70, 0, 74, 0, 77, 0, 79, 0],
+  [81, 0, 0, 0, 79, 0, 0, 0, 76, 0, 73, 0, 76, 0, 79, 0]
+];
+const MEL_OVER = [
+  [74, 0, 0, 0, 77, 0, 0, 0, 82, 0, 0, 0, 0, 0, 0, 0],
+  [81, 0, 0, 0, 77, 0, 0, 0, 72, 0, 0, 0, 77, 0, 0, 0],
+  [79, 0, 0, 0, 82, 0, 0, 0, 77, 0, 0, 0, 0, 0, 74, 0],
+  [74, 0, 0, 0, 0, 0, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0],
+  [70, 0, 0, 0, 74, 0, 0, 0, 77, 0, 0, 0, 82, 0, 0, 0],
+  [79, 0, 0, 0, 76, 0, 0, 0, 72, 0, 0, 0, 76, 0, 79, 0],
+  [81, 0, 0, 0, 77, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0],
+  [69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+];
+function bgmBuild() {
+  if (bgm.ready || !AC) return;
+  try {
+    const g = v => { const n = AC.createGain(); n.gain.value = v; return n; };
+    bgm.master = g(1); bgm.duck = g(1); bgm.pauseG = g(1); bgm.musG = g(MUSIC_ON ? 1 : 0);
+    bgm.lp = AC.createBiquadFilter(); bgm.lp.type = 'lowpass'; bgm.lp.frequency.value = 7200; bgm.lp.Q.value = .5;
+    bgm.comp = AC.createDynamicsCompressor(); bgm.comp.threshold.value = -20; bgm.comp.knee.value = 18; bgm.comp.ratio.value = 4; bgm.comp.attack.value = .006; bgm.comp.release.value = .25;
+    bgm.master.connect(bgm.duck); bgm.duck.connect(bgm.pauseG); bgm.pauseG.connect(bgm.musG); bgm.musG.connect(bgm.lp); bgm.lp.connect(bgm.comp); bgm.comp.connect(master);
+    for (const m of ['title', 'story', 'storyUrgent', 'intro', 'city', 'over']) { bgm.modeG[m] = g(0); bgm.modeG[m].connect(bgm.master); }
+    for (const s of ['cruise', 'battle', 'boss']) { bgm.stemG[s] = g(s === 'cruise' ? 1 : 0); bgm.stemG[s].connect(bgm.modeG.city); }
+    bgm.apexG = g(0); bgm.apexG.connect(bgm.stemG.boss);
+    // soft dotted-eighth delay for leads / arps
+    bgm.dly = AC.createDelay(1.5); bgm.dly.delayTime.value = .37; const fb = g(.28), wet = g(.22), dl = AC.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 2600;
+    bgm.dly.connect(dl); dl.connect(fb); fb.connect(bgm.dly); dl.connect(wet); wet.connect(bgm.master);
+    bgm.ready = true;
+  } catch (e) { bgm.ready = false; }
+}
+// ---- instruments (warm, filtered) ----
+function bVoice(dest, type, midi, t, dur, vol, cut, a, rel, det) {
+  if (!dest || vol <= .0005) return;
+  const o = AC.createOscillator(); o.type = type; o.frequency.value = mf(midi); if (det) o.detune.value = det;
+  let head = o;
+  if (cut) { const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(cut, t); f.Q.value = .8; o.connect(f); head = f; }
+  const gn = AC.createGain(); a = a || .01; rel = rel || .12;
+  gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + a);
+  gn.gain.setValueAtTime(vol, t + Math.max(a, dur)); gn.gain.exponentialRampToValueAtTime(.0001, t + Math.max(a, dur) + rel);
+  head.connect(gn); gn.connect(dest); o.start(t); o.stop(t + dur + rel + .05);
+  bgm.scheduled++;
+}
+function bPad(dest, notes, t, dur, vol, cut) {
+  for (const n of notes) { bVoice(dest, 'sawtooth', n, t, dur, vol, cut, .7, .9, -7); bVoice(dest, 'sawtooth', n, t, dur, vol * .8, cut, .7, .9, 7); }
+}
+function bRhodes(dest, notes, t, dur, vol) { // sine + soft triangle partial = mellow electric piano
+  for (const n of notes) { bVoice(dest, 'sine', n, t, dur, vol, 0, .012, .5); bVoice(dest, 'triangle', n + 12, t, dur * .5, vol * .22, 2400, .006, .3); }
+}
+function bBass(dest, midi, t, dur, vol, cut) { bVoice(dest, 'triangle', midi, t, dur, vol, 0, .008, .08); bVoice(dest, 'sawtooth', midi, t, dur, vol * .45, cut || 520, .008, .08); }
+function bBrass(dest, notes, t, dur, vol, cut) { for (const n of notes) { bVoice(dest, 'sawtooth', n, t, dur, vol, cut || 1500, .05, .18, -5); bVoice(dest, 'sawtooth', n, t, dur, vol * .8, cut || 1500, .05, .18, 6); } }
+function bLead(dest, midi, t, dur, vol, echo) {
+  bVoice(dest, 'sawtooth', midi, t, dur, vol, 2300, .02, .16, -6); bVoice(dest, 'square', midi, t, dur, vol * .25, 1800, .02, .16, 5);
+  if (echo && bgm.dly) { const s = AC.createGain(); s.gain.value = .35; /* route a copy to delay */ const o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = mf(midi); const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2600; const gn = AC.createGain(); gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(vol * .5, t + .02); gn.gain.exponentialRampToValueAtTime(.0001, t + dur + .2); o.connect(f); f.connect(gn); gn.connect(bgm.dly); o.start(t); o.stop(t + dur + .3); }
+}
+function bNoise(dest, t, dur, vol, type, freq) {
+  if (!dest || vol <= .0005) return;
+  const s = AC.createBufferSource(); s.buffer = noiseBuf; const f = AC.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = .9;
+  const gn = AC.createGain(); gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + .004); gn.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f); f.connect(gn); gn.connect(dest); s.start(t, Math.random()); s.stop(t + dur + .05); bgm.scheduled++;
+}
+function bKick(dest, t, vol) {
+  const o = AC.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .16);
+  const gn = AC.createGain(); gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + .005); gn.gain.exponentialRampToValueAtTime(.0001, t + .32);
+  o.connect(gn); gn.connect(dest); o.start(t); o.stop(t + .36); bgm.scheduled++;
+}
+function bTimp(dest, t, midi, vol) {
+  const o = AC.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(mf(midi) * 1.5, t); o.frequency.exponentialRampToValueAtTime(mf(midi), t + .08);
+  const gn = AC.createGain(); gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + .006); gn.gain.exponentialRampToValueAtTime(.0001, t + .7);
+  o.connect(gn); gn.connect(dest); o.start(t); o.stop(t + .75); bNoise(dest, t, .08, vol * .25, 'lowpass', 600); bgm.scheduled++;
+}
+function bSnare(dest, t, vol) { bNoise(dest, t, .16, vol, 'bandpass', 1900); bVoice(dest, 'triangle', 50, t, .06, vol * .5, 0, .003, .05); }
+// ---- per-mode step writers (16th-note steps) ----
+function bgmStepTitle(s, t, sd) {
+  const D = bgm.modeG.title, bar = Math.floor(s / 16) % 4, st = s % 16, ch = CH[PROG_TITLE[bar]];
+  if (st === 0) { bPad(D, ch.slice(1), t, sd * 15, .035, 1100); bVoice(D, 'sine', ch[0] - 12, t, sd * 15, .11, 0, .5, .8); }
+  if (st % 2 === 0) { const seq = [2, 3, 4, 3, 1, 2, 3, 4]; bVoice(D, 'triangle', ch[seq[(st / 2) % 8] % ch.length] + 12, t, sd * 1.2, .05, 2600, .01, .25); }
+  if (st === 8) bRhodes(D, ch.slice(1, 4), t, sd * 6, .035);
+}
+function bgmStepStory(s, t, sd) {
+  const D = bgm.modeG.story, bar = Math.floor(s / 16) % 4, st = s % 16, ch = CH[PROG_STORY[bar]];
+  if (st === 0) { bPad(D, ch.slice(1), t, sd * 15, .04, 900); bVoice(D, 'sine', ch[0] - 12, t, sd * 14, .13, 0, .3, .6); }
+  if (st === 0 || st === 3 || st === 8 || st === 11) bKick(D, t, st % 8 === 0 ? .34 : .2); // tactical heartbeat
+  if (st % 4 === 2) bNoise(D, t, .05, .035, 'highpass', 6500);
+  const son = [4, 3, 2, 3, 4, 2, 1, 3]; if (st % 2 === 1) bVoice(D, 'sine', ch[son[(st >> 1) % 8] % ch.length] + 24, t, sd * .8, .028, 0, .004, .3);
+  if (st === 0 && bar === 3) bVoice(D, 'triangle', 81, t, sd * 3, .03, 0, .01, .6);
+}
+function bgmStepUrgent(s, t, sd) {
+  const D = bgm.modeG.storyUrgent, bar = Math.floor(s / 16) % 4, st = s % 16, apex = bgm.apexStory;
+  const roots = [38, 38, 34, 37], r = roots[bar];
+  if (st % 2 === 0 || apex) bVoice(D, 'sawtooth', r + (st % 4 === 3 ? 12 : 0), t, sd * .8, apex ? .075 : .085, apex ? 900 : 650, .006, .06);
+  if (st === 0) { bPad(D, [r + 12, r + 15, r + 19], t, sd * 15, .035, 800); }
+  if (st % 4 === 0) bTimp(D, t, r - 12 + 12, st === 0 ? .42 : .28);
+  if (st === 0 || st === 6 || st === 8 || st === 14) bBrass(D, [r + 12, r + 19], t, sd * (st % 8 === 0 ? 2.5 : 1.2), .05, 1200);
+  if (st === 4 || st === 12) bSnare(D, t, .12);
+  // urgent high tension shimmer
+  if (st % (apex ? 1 : 2) === 0) bVoice(D, 'triangle', (apex ? 86 : 81) + ((st >> 1) % 2 ? 3 : 0) + (bar === 3 ? 1 : 0), t, sd * .6, apex ? .022 : .016, 0, .004, .12);
+}
+function bgmStepIntro(s, t, sd) {
+  const D = bgm.modeG.intro, bar = Math.floor(s / 16) % 4, st = s % 16;
+  const roots = [38, 38, 39, 37], r = roots[bar];
+  if (st === 0) { bPad(D, [r + 12, r + 15, r + 19, r + 24], t, sd * 15, .04, 1000 + bar * 250); bBrass(D, [r, r + 7], t, sd * 14, .035 + bar * .012, 700 + bar * 300); }
+  if (st % 4 === 0) bTimp(D, t, 31, st === 0 ? .5 : .3);
+  if (bar >= 1 && st % 2 === 0) bTimp(D, t, 31, .12 + bar * .04);
+  if (st % 2 === 1) bNoise(D, t, .05, .02 + bar * .008, 'highpass', 7000);
+  if (bar === 3 && st === 8) bBrass(D, [r + 12, r + 15, r + 19], t, sd * 7, .07, 1800);
+}
+function bgmStepCity(s, t, sd) {
+  const bar = Math.floor(s / 16) % 8, st = s % 16, name = PROG_CITY[bar], ch = CH[name], root = ch[0];
+  const C = bgm.stemG.cruise, B = bgm.stemG.battle, X = bgm.stemG.boss, AP = bgm.apexG;
+  // Layer 0: quiet city cruise — Rhodes chords, walking bass, brushed hats
+  if (st === 0) bRhodes(C, ch.slice(1), t, sd * 7, .06);
+  if (st === 8) bRhodes(C, ch.slice(2), t, sd * 3.5, .045);
+  if (st === 11) bRhodes(C, [ch[1], ch[3]], t, sd * 3, .035);
+  const nextRoot = CH[PROG_CITY[(bar + 1) % 8]][0];
+  if (st === 0) bBass(C, root - 12, t, sd * 3.4, .16, 420);
+  if (st === 4) bBass(C, root - 12 + 7, t, sd * 3.4, .12, 420);
+  if (st === 8) bBass(C, root, t, sd * 3.4, .13, 420);
+  if (st === 12) bBass(C, nextRoot - 12 + (nextRoot > root ? -1 : 1), t, sd * 3.4, .11, 420);
+  if (st % 2 === 0) bNoise(C, t, st % 4 === 2 ? .07 : .04, st % 4 === 2 ? .05 : .03, 'highpass', 7500);
+  if (st === 4 || st === 12) bNoise(C, t, .09, .035, 'bandpass', 1600);
+  if (st === 0) bKick(C, t, .16);
+  // Layer 1: kaiju engagement — driving drums, octave bass, heroic brass lead
+  if (st % 4 === 0) bKick(B, t, .5);
+  if (st === 14 && bar % 2 === 1) bKick(B, t, .32);
+  if (st === 4 || st === 12) bSnare(B, t, .26);
+  if (st % 2 === 0) bNoise(B, t, .045, .06, 'highpass', 8000);
+  if (st % 2 === 1) bNoise(B, t, .03, .025, 'highpass', 9000);
+  if (st === 0) bVoice(B, 'sine', root - 24, t, sd * 15, .12, 0, .05, .3);
+  if (st % 2 === 0) bBass(B, root - 12 + (st % 4 === 2 ? 12 : 0), t, sd * 1.3, .17, 900);
+  const mel = MEL_BATTLE[bar][st];
+  if (mel) { let len = 1; while (len < 8 && st + len < 16 && !MEL_BATTLE[bar][st + len]) len++; bBrass(B, [mel, mel - 12], t, sd * len * .85, .045, 2100); }
+  // Layer 2: boss / apex escalation — double-time percussion, timpani, counter-melody
+  if (st % 2 === 0) bTimp(X, t, st % 8 === 0 ? 38 : 45, st % 4 === 0 ? .3 : .16);
+  if (st % 4 === 2) bSnare(X, t, .14);
+  if (st === 15 || (bar % 4 === 3 && st >= 12)) bTimp(X, t, 33, .34);
+  const cm = MEL_BOSS[bar][st];
+  if (cm) { let len = 1; while (len < 8 && st + len < 16 && !MEL_BOSS[bar][st + len]) len++; bLead(X, cm, t, sd * len * .8, .05, true); }
+  if (st === 0) bBrass(X, [root, root + 7], t, sd * 6, .04, 1100);
+  // Apex: bright overdriven 16th arpeggio
+  const arp = [0, 1, 2, 3, 4, 3, 2, 1], an = ch[arp[st % 8] % ch.length] + 24;
+  bVoice(AP, 'sawtooth', an, t, sd * .7, .05, 3800, .004, .05, (st % 2) * 8 - 4);
+  if (st % 4 === 0) bVoice(AP, 'square', root + 24, t, sd * 1.5, .025, 3000, .004, .08);
+}
+function bgmStepOver(s, t, sd) {
+  const D = bgm.modeG.over, bar = Math.floor(s / 16) % 8, st = s % 16, ch = CH[PROG_OVER[bar]];
+  if (st === 0) { bPad(D, ch.slice(1), t, sd * 15, .045, 1400); bVoice(D, 'sine', ch[0] - 12, t, sd * 14, .12, 0, .3, .6); }
+  if (st === 0 || st === 6 || st === 10) bRhodes(D, ch.slice(1, 5), t, sd * 3, .04);
+  const mel = MEL_OVER[bar][st];
+  if (mel) { let len = 1; while (len < 12 && st + len < 16 && !MEL_OVER[bar][st + len]) len++; bLead(D, mel, t, sd * len * .9, .045, true); }
+  if (st === 8) bKick(D, t, .14);
+}
+// ---- mode / intensity logic ----
+function bgmWantMode() {
+  if (state === 'title') return 'title';
+  if (state === 'over' || tank.dead) return 'over';
+  if (story) return (story.id === 'boss' || story.id === 'apex') ? 'storyUrgent' : 'story';
+  if (cine) return 'intro';
+  return 'city';
+}
+function bgmCombatHeat(sec) { bgm.heat = Math.max(bgm.heat, sec || 5.5); }
+function bgmLogic(dt) {
+  bgm.apexStory = !!(story && story.id === 'apex');
+  const want = bgmWantMode();
+  if (want !== bgm.mode) { bgm.mode = want; if (want !== 'city') bgm.step = 0; }
+  // intensity target
+  let near = 1e9, bl = 0;
+  for (const k of kaijus) {
+    if (k.dying) continue;
+    const d = d2(k.pos.x, k.pos.z, tank.pos.x, tank.pos.z); if (d < near) near = d;
+    if (k.apex) bl = 2; else if (k.type === 'boss') bl = Math.max(bl, 1);
+  }
+  bgm.near = near; bgm.bossLevel = bl;
+  bgm.heat = Math.max(0, bgm.heat - dt);
+  let tgt = clamp((65 - near) / (65 - 28), 0, 1);
+  if (bgm.heat > 0) tgt = Math.max(tgt, .85);
+  if (bl >= 1) tgt = Math.max(tgt, bl === 2 ? 1 : .9);
+  if (waveState === 'clear' && near > 70) tgt = Math.min(tgt, bgm.heat > 0 ? tgt : 0);
+  if (bgm.mode !== 'city') tgt = bgm.mode === 'intro' ? tgt : 0;
+  bgm.target = tgt;
+  const rate = tgt > bgm.intensity ? 1.1 : .45; // smooth ramp up, slower ease back to cruise
+  bgm.intensity += (tgt - bgm.intensity) * (1 - Math.exp(-dt * rate));
+  if (Math.abs(tgt - bgm.intensity) < .002) bgm.intensity = tgt;
+  if (!bgm.ready) return;
+  const now = AC.currentTime;
+  if (bgm.applied !== bgm.mode) {
+    for (const m in bgm.modeG) { const gp = bgm.modeG[m].gain; gp.cancelScheduledValues(now); gp.setTargetAtTime(m === bgm.mode ? BGM_MODE_LVL[m] : 0, now, m === bgm.mode ? .45 : .35); }
+    bgm.applied = bgm.mode;
+  }
+  const I = bgm.intensity, sm = x => x * x * (3 - 2 * x);
+  const cruise = 1 - .55 * sm(I), battle = sm(clamp(I / .85, 0, 1)), boss = bl >= 1 ? .55 + .45 * sm(I) : 0;
+  bgm.stemG.cruise.gain.setTargetAtTime(cruise, now, .4);
+  bgm.stemG.battle.gain.setTargetAtTime(battle, now, .5);
+  bgm.stemG.boss.gain.setTargetAtTime(boss, now, .6);
+  bgm.apexG.gain.setTargetAtTime(bl === 2 ? 1 : 0, now, .6);
+  // ducking
+  let duck = 1;
+  if (story && !story.done && !paused) duck = .6;
+  else if (performance.now() < bgm.duckUntil) duck = bgm.duckLvl;
+  if (duck !== bgm.duckApplied) { bgm.duck.gain.setTargetAtTime(duck, now, duck < bgm.duckApplied ? .08 : .5); bgm.duckApplied = duck; }
+  const pz = paused && state === 'play' ? .22 : 1;
+  if (pz !== bgm.pauseApplied) { bgm.pauseG.gain.setTargetAtTime(pz, now, .25); bgm.pauseApplied = pz; }
+}
+function bgmDuck(sec, lvl) { bgm.duckUntil = Math.max(bgm.duckUntil, performance.now() + sec * 1000); bgm.duckLvl = lvl || .58; }
+// ---- lookahead scheduler ----
+function bgmShouldRun() { return !!(bgm.ready && AC && AC.state === 'running' && MUSIC_ON && !paused && !document.hidden); }
+function bgmTick() {
+  if (!bgmShouldRun()) { bgmStopSeq(); return; }
+  const now = AC.currentTime;
+  if (bgm.nextT < now - .2) bgm.nextT = now + .03;
+  let guard = 0;
+  while (bgm.nextT < now + .15 && guard++ < 32) {
+    const m = bgm.mode, sd = 60 / BGM_BPM[m] / 4, s = bgm.step;
+    try {
+      if (m === 'title') bgmStepTitle(s, bgm.nextT, sd);
+      else if (m === 'story') bgmStepStory(s, bgm.nextT, sd);
+      else if (m === 'storyUrgent') bgmStepUrgent(s, bgm.nextT, sd);
+      else if (m === 'intro') bgmStepIntro(s, bgm.nextT, sd);
+      else if (m === 'city') bgmStepCity(s, bgm.nextT, sd);
+      else if (m === 'over') bgmStepOver(s, bgm.nextT, sd);
+    } catch (e) { }
+    bgm.step = (s + 1) % (16 * (m === 'city' || m === 'over' ? 8 : 4));
+    bgm.nextT += sd;
+  }
+}
+function bgmStopSeq() { if (bgm.timer) { clearInterval(bgm.timer); bgm.timer = null; } }
+function bgmSync() {
+  if (bgmShouldRun()) { if (!bgm.timer) { bgm.nextT = AC.currentTime + .06; bgm.timer = setInterval(bgmTick, 50); } }
+  else bgmStopSeq();
+}
+function bgmUnlock() {
+  initAudio(); if (!AC) return;
+  bgmBuild();
+  if (AC.state === 'suspended') { try { const p = AC.resume(); if (p && p.then) p.then(bgmSync, () => { }); } catch (e) { } }
+  bgmSync();
+}
+function applyMusicBtns() { for (const id of ['musicBtn', 'musicBtn2']) { const b = document.getElementById(id); if (b) { b.textContent = '♪ Music: ' + (MUSIC_ON ? 'ON' : 'OFF'); b.classList.toggle('off', !MUSIC_ON); b.setAttribute('aria-pressed', MUSIC_ON ? 'true' : 'false'); } } }
+function setMusic(on, persist) {
+  MUSIC_ON = !!on; if (persist) lsSet('kaiju_tank_music', MUSIC_ON ? '1' : '0');
+  applyMusicBtns();
+  if (bgm.ready) { const now = AC.currentTime; bgm.musG.gain.cancelScheduledValues(now); bgm.musG.gain.setTargetAtTime(MUSIC_ON ? 1 : 0, now, MUSIC_ON ? .3 : .08); }
+  if (MUSIC_ON) bgmUnlock();
+  bgmSync();
+}
+function toggleMusic() { bgmUnlock(); setMusic(!MUSIC_ON, true); }
 
 // ================= BUILDINGS =================
 const buildings = [];
@@ -1004,6 +1291,7 @@ function killCiv(i, src, dx, dz) {
 }
 function damageTank(a) {
   if (cine || story || tank.dead || state !== 'play' || !(a > 0)) return; tank.hp -= a; tank.lastHit = gameTime; addTrauma(clamp(a / 40, .08, .5)); vignT = .6; sfx.metal(); if (a >= 2) rumble(clamp(a / 25, .3, 1), .6, clamp(a * 12, 120, 450));
+  bgmCombatHeat(5.5);
   if (tank.hp <= 0) { tank.hp = 0; killTank(); }
 }
 let vignT = 0;
@@ -1051,7 +1339,7 @@ function destroyProp(p, src, impact) {
   if (src === 'player') addScore(5, null);
 }
 function damageKaiju(k, amt, src, pt) {
-  if (k.dying) return; k.hp -= amt; k.flash = .08;
+  if (k.dying) return; if (src === 'player' && k.type !== 'spawn') bgmCombatHeat(5.5); k.hp -= amt; k.flash = .08;
   if (src === 'player') { hitMarker(); if (k.type !== 'spawn' && !k.target.tank && Math.random() < .3) { k.target = { tank: true }; k.retarget = 8; } }
   if (pt && k.type !== 'spawn') debris(pt, 3, [k.blood, k.blood, k.skin], .4, 8);
   if (k.hp <= 0) killKaiju(k);
@@ -1133,7 +1421,7 @@ function fireCannon() {
   shells.push({ p: mz.clone(), v: dir.clone().multiplyScalar(od ? 200 : 175), life: 2, mesh, od });
   burst(mz, 12, { speed: 6, size: .8 }); for (let i = 0; i < 6; i++) fires.spawn(mz.x, mz.y, mz.z, dir.x * rand(10, 25), dir.y * 15, dir.z * rand(10, 25), rand(.6, 1.1), od ? (i % 2 ? '#7ffcff' : '#ffe14a') : '#ffd27a', .25);
   puff(mz, 4, '#8a8480', .7, 3, 1.2); flash(mz, od ? '#9ffcff' : '#ffc070', od ? 90 : 60, .1);
-  addTrauma(.3); tank.recoil = 1; sfx.cannon(); rumble(.55, .35, 140); tank.speed -= Math.sign(dir.x * Math.sin(tank.heading) + dir.z * Math.cos(tank.heading)) * 2.5;
+  bgmCombatHeat(5.5); addTrauma(.3); tank.recoil = 1; sfx.cannon(); rumble(.55, .35, 140); tank.speed -= Math.sign(dir.x * Math.sin(tank.heading) + dir.z * Math.cos(tank.heading)) * 2.5;
   panicAt(tank.pos.x, tank.pos.z, 14);
 }
 function fireMG() {
@@ -1142,7 +1430,7 @@ function fireMG() {
   flakAssist(mz, dir); // v0.4: MG rounds snap onto a flyer close to the crosshair
   const hit = castRay(mz, dir, 220, { props: true, civs: true }); const end = mz.clone().addScaledVector(dir, hit.t);
   const tr = tracers[tracerI]; tracerI = (tracerI + 1) % tracers.length; tr.m.visible = true; tr.t = .05; tr.m.position.copy(mz); tr.m.lookAt(end); tr.m.scale.set(.07, .07, hit.t);
-  fires.spawn(mz.x, mz.y, mz.z, 0, 0, 0, .35, '#ffd27a', .06); sfx.mg();
+  bgmCombatHeat(5.5); fires.spawn(mz.x, mz.y, mz.z, 0, 0, 0, .35, '#ffd27a', .06); sfx.mg();
   if (hit.type === 'kaiju') { damageKaiju(hit.obj, 5, 'player', null); fires.spawn(end.x, end.y, end.z, rand(-3, 3), rand(0, 3), rand(-3, 3), .4, '#fff6a0', .15); if (Math.random() < .3) chunks.spawn(end.x, end.y, end.z, rand(-4, 4), rand(2, 6), rand(-4, 4), .25, hit.obj.blood, 1.5); }
   else if (hit.type === 'building') { damageBuilding(hit.obj, 3.5, 'player', end, true); if (Math.random() < .5) chunks.spawn(end.x, end.y, end.z, rand(-4, 4), rand(1, 5), rand(-4, 4), .2, hit.obj.color, 1.5); fires.spawn(end.x, end.y, end.z, 0, 1, 0, .3, '#fff6a0', .1); }
   else if (hit.type === 'prop') { hit.obj.hp -= 5; if (hit.obj.hp <= 0) destroyProp(hit.obj, 'player'); fires.spawn(end.x, end.y, end.z, 0, 1, 0, .3, '#fff6a0', .1); }
@@ -1769,7 +2057,7 @@ function startCine(k, o) {
   else if (arch === 'stomper') { at(.05, () => sfx.stinger('stomper')); at(.35, () => cStomp(c, .9)); at(.95, () => cStomp(c, .9)); at(1.45, () => { sfx.roar(.8, 1); c.shake = .7; flashCine(.25); rumble(.9, .8, 600); }); }
   else if (arch === 'charger') { sfx.sirenShort(); at(.15, () => sfx.stinger('charger')); at(.55, () => { sfx.metal(); sfx.metal(); }); at(1.05, () => { sfx.roar(1.3, 1); c.shake = .4; }); at(2.15, () => { cStomp(c, 1.1); flashCine(.2); }); }
   else if (arch === 'flyer') { at(.1, () => sfx.whoosh()); at(.3, () => sfx.stinger('flyer')); at(1.5, () => { sfx.roar(2, 1); sfx.shimmer(); c.shake = .35; flashCine(.2); }); }
-  cineBlend = null;
+  cineBlend = null; bgmDuck(c.dur, .56);
 }
 function cW(c, a, b, h, out) { return (out || new V3()).copy(c.P).addScaledVector(c.f, a).addScaledVector(c.r, b).setY(h); }
 function cStomp(c, s) { sfx.stomp(s); c.shake = Math.max(c.shake, .45 * s); puff(_cv1.copy(c.k.pos).setY(1), 6, '#8a8078', 2.2 * s, 4, 1.6); rumble(.6 * s, .5, 250); }
@@ -2043,7 +2331,7 @@ function startStory(id, o) {
   $('stTick').innerHTML = '<span>' + escH(TICKER[id] || '') + ' \u00B7 </span><span>' + escH(TICKER[id] || '') + ' \u00B7 </span>';
   const el = $('story'); el.classList.toggle('red', id === 'boss'); el.classList.toggle('apex', id === 'apex'); el.style.display = 'block'; void el.offsetWidth; el.classList.add('on'); document.body.classList.add('story');
   $('radio').classList.remove('show');
-  sfx.commsOpen(); storyBeat(0);
+  sfx.commsOpen(); storyBeat(0); bgmDuck(1.2, .6);
   return true;
 }
 function storyBeat(i) {
@@ -2295,7 +2583,7 @@ function rankOf() {
 }
 let debriefInfo = null;
 function showDebrief() {
-  state = 'over'; overT = performance.now(); if (document.pointerLockElement) document.exitPointerLock();
+  state = 'over'; document.body.classList.add('over'); overT = performance.now(); if (document.pointerLockElement) document.exitPointerLock();
   if (wave >= 4) unlockBadge('omegaChallenger'); if (wave >= 8) unlockBadge('apexWitness');
   const prevBest = bestScore, newBest = score > bestScore; if (newBest) { bestScore = score; lsSet('kaijuBest', String(bestScore)); }
   const tier = debriefTier(), [who, ex, line] = pick(DEBRIEF[tier]), C = CAST[who], rk = rankOf(), [rt, rc] = RANKS[rk];
@@ -2464,7 +2752,7 @@ function updateHUD(dt) {
 // ================= INPUT LAYER (v0.3) =================
 // Keyboard/mouse, gamepad and touch all write into one shared control state (ctl).
 // The game logic only reads ctl.* and calls actions.*, so every input source behaves identically.
-const VERSION = 'v0.7';
+const VERSION = 'v0.8';
 const ctl = { move: 0, turn: 0, cannon: false, mg: false, boost: false, lookX: 0, lookY: 0 };
 let inputMode = IS_TOUCH ? 'touch' : 'kb', rumbleT = 0, toastT = 0, lastTouchT = -1e9, wasLocked = false;
 const recentTouch = () => performance.now() - lastTouchT < 1000;
@@ -2501,6 +2789,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
   if (e.code === 'KeyP' || e.code === 'Escape') actions.pause();
   if (e.code === 'KeyM' && !e.repeat) toggleMute();
+  if (e.code === 'KeyN' && !e.repeat) toggleMusic();
   if ((e.code === 'Enter' || e.code === 'NumpadEnter' || (e.code === 'Space' && state === 'over')) && state !== 'play' && !e.repeat) actions.confirm('kb');
   if (e.code === 'Escape' && state === 'over' && overReady()) toTitle();
 });
@@ -2540,7 +2829,7 @@ function pollPad(dt) {
   pad.rt = bval(bt[7]); pad.lt = bval(bt[6]); pad.rb = bval(bt[5]) > .5; pad.lb = bval(bt[4]) > .5; pad.a = bval(bt[0]) > .5;
   const down = i => bval(bt[i]) > .5, pressed = i => down(i) && !pad.prev[i];
   let active = pad.lx || pad.ly || pad.rx || pad.ry || pad.rt > .2 || pad.lt > .2; for (let i = 0; i < bt.length; i++) if (down(i)) active = true;
-  if (active) setInputMode('pad');
+  if (active) { setInputMode('pad'); if (!AC || AC.state !== 'running') bgmUnlock(); }
   if (story && !paused) { if (state === 'play') { if (pressed(1)) storySkip('pad'); else if (pressed(0) || pressed(9)) storyAdvance('pad'); } }
   else if (cine && !paused) { if (state === 'play' && (pressed(0) || pressed(1) || pressed(9))) cineSkip('pad'); }
   else if (state !== 'play' && (pressed(0) || pressed(9))) actions.confirm('pad');
@@ -2560,7 +2849,7 @@ function inOverlay(el) { return el && el.closest && el.closest('.overlay'); }
 function stickRest() { const b = $('stick-base'); b.classList.remove('active'); b.style.left = ''; b.style.top = ''; $('stick-knob').style.transform = 'translate(-50%,-50%)'; }
 addEventListener('touchstart', e => {
   lastTouchT = performance.now(); setInputMode('touch');
-  if (AC && AC.state === 'suspended') AC.resume();
+  bgmUnlock();
   if (story && !paused && !inOverlay(e.target)) { if (e.cancelable) e.preventDefault(); if (e.target && e.target.closest && e.target.closest('#stSkip')) storySkip('touch'); else storyAdvance('touch'); return; }
   if (cine && !paused && !inOverlay(e.target)) { if (e.cancelable) e.preventDefault(); cineSkip('touch'); return; }
   if (state !== 'play' || paused || inOverlay(e.target)) return;
@@ -2660,14 +2949,18 @@ function checkOrientation() {
 }
 addEventListener('resize', checkOrientation); addEventListener('orientationchange', () => setTimeout(checkOrientation, 200));
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (state === 'play' && !paused && !tank.dead) pauseGame(); if (AC && AC.state === 'running') AC.suspend(); }
-  else if (AC && AC.state === 'suspended') AC.resume();
+  if (document.hidden) { if (state === 'play' && !paused && !tank.dead) pauseGame(); bgmStopSeq(); if (AC && AC.state === 'running') AC.suspend(); }
+  else if (AC && AC.state === 'suspended') { try { const p = AC.resume(); if (p && p.then) p.then(bgmSync, () => { }); } catch (e) { } } else bgmSync();
 });
-addEventListener('click', () => { if (AC && AC.state === 'suspended') AC.resume(); }, true);
+addEventListener('click', () => { bgmUnlock(); }, true);
+addEventListener('pointerdown', () => { bgmUnlock(); }, true);
+addEventListener('keydown', () => { bgmUnlock(); }, true);
+addEventListener('touchend', () => { bgmUnlock(); }, true);
 
 // ---------- quality toggle ----------
 function setQuality(q) { lsSet('kaijuQuality', q); const u = new URL(location.href); u.searchParams.set('quality', q); location.href = u.toString(); }
 $('muteBtn').onclick = e => { e.stopPropagation(); toggleMute(); }; applyMute();
+for (const id of ['musicBtn', 'musicBtn2']) $(id).onclick = e => { e.stopPropagation(); toggleMusic(); }; applyMusicBtns();
 for (const id of ['storyBtn', 'storyBtn2']) $(id).onclick = e => { e.stopPropagation(); toggleStory(); }; applyStoryBtns();
 for (const id of ['qualityBtn', 'qualityBtn2']) { const b = $(id); if (b) { b.textContent = 'Graphics: ' + QUALITY.toUpperCase() + ' (tap to switch)'; b.onclick = e => { e.stopPropagation(); setQuality(LOW ? 'high' : 'low'); }; } }
 $('fsBtn').onclick = e => { e.stopPropagation(); toggleFullscreen(); };
@@ -2694,13 +2987,13 @@ for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEve
 
 
 // ---------- pause / start ----------
-function pauseGame() { paused = true; syncFsBtn(); $('pause').style.display = 'flex'; mouseL = mouseR = false; TCH.aims.clear(); TCH.stick = null; stickRest(); if (document.pointerLockElement) document.exitPointerLock(); }
-function resume() { if (IS_TOUCH && innerHeight > innerWidth * 1.05) return; paused = false; $('pause').style.display = 'none'; lockPointer(); }
+function pauseGame() { paused = true; bgmStopSeq(); syncFsBtn(); $('pause').style.display = 'flex'; mouseL = mouseR = false; TCH.aims.clear(); TCH.stick = null; stickRest(); if (document.pointerLockElement) document.exitPointerLock(); }
+function resume() { if (IS_TOUCH && innerHeight > innerWidth * 1.05) return; paused = false; $('pause').style.display = 'none'; lockPointer(); bgmSync(); }
 $('resumeBtn').onclick = () => resume();
 $('restartBtn').onclick = e => { e.stopPropagation(); retrySortie(); };
 $('titleBtn').onclick = e => { e.stopPropagation(); toTitle(); };
 function startGame(src) {
-  if (state !== 'title') return; initAudio(); if (AC && AC.state === 'suspended') AC.resume();
+  if (state !== 'title') return; bgmUnlock();
   if (src === 'touch' || (IS_TOUCH && src !== 'pad')) { setInputMode('touch'); goFullscreen(); }
   $('title').style.display = 'none'; $('hud').style.display = 'block'; state = 'play'; lockPointer();
   camYaw = tank.heading; tank.turretYaw = tank.heading;
@@ -2721,6 +3014,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const rawDt = (now - last) / 1000, rdt = Math.min(rawDt, .05); last = now; fpsAcc += rawDt; fpsN++; if (fpsAcc > 1) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
   gatherInput(rdt); frameN++;
+  bgmLogic(Math.min(rawDt, .5)); if (frameN % 20 === 0) bgmSync();
   if (LOW) renderer.shadowMap.needsUpdate = (frameN & 1) === 0;
   if (QP.cull && frameN % 15 === 0) cullBuildings();
   if (state === 'title') {
@@ -2744,7 +3038,7 @@ function frame(now) {
 $('loading').style.display = 'none'; $('title').style.display = 'flex';
 try { if (sessionStorage.getItem('kaijuRetry') === '1') { sessionStorage.removeItem('kaijuRetry'); startGame(IS_TOUCH ? 'touch' : inputMode); } } catch (e) { }
 requestAnimationFrame(frame);
-window.__game = { get bossKills() { return bossKills; }, get overdrive() { return overdrive; }, get bestScore() { return bestScore; }, get badges() { return Object.assign({}, badges); }, get debrief() { return state === 'over' ? debriefInfo : null; }, get overReady() { return overReady(); }, retrySortie, killKaiju, setOverdrive, isApexWave, get kills() { return kills; }, get apex() { const k = kaijus.find(q => q.apex); return k ? { name: k.name, hp: k.hp, scale: k.G.scale.x } : null; }, get story() { return story ? { id: story.id, i: story.i, n: story.S.beats.length, done: story.done, who: story.who, clock: story.clock } : null; }, storyAdvance, storySkip, get storyOn() { return STORY_ON; }, toggleStory, get storySeen() { return storySeen; }, hurt: a => damageTank(a), _radio: id => radio(id), _portrait: (w, e) => portrait(w, e, 'pv' + w + e), get radioShown() { return document.getElementById('radio').classList.contains('show'); }, get cine() { return cine; }, cineSkip, get cineBlend() { return cineBlend; }, get waveState() { return waveState; }, debugWave(n) { if (story) endStory(true, true); if (cine) endCine(true); for (const k of kaijus) { scene.remove(k.G); if (k.bar) k.bar.remove(); if (k.parts.beam) { scene.remove(k.parts.beam); if (k.beamSnd) k.beamSnd.stop(); } } kaijus.length = 0; spawnQ.length = 0; for (const e of eShells) scene.remove(e.mesh); eShells.length = 0; wave = n - 1; waveState = 'clear'; interT = .01; }, get keys() { return keys; }, get mouseL() { return mouseL; }, get sam() { return sam; }, samDamage, launchSAM, camera, PITCH_MAX, missiles, samSpot, get samKills() { return samKills; }, get state() { return state; }, tank, kaijus, buildings, civs, startGame, spawnKaiju, damageTank, get paused() { return paused; }, get inputMode() { return inputMode; }, get camYaw() { return camYaw; }, version: VERSION, pad, ctl, touch: TCH, quality: QUALITY, isTouch: IS_TOUCH, get camPitch() { return camPitch; }, setAim(y, p) { camYaw = y; camPitch = p; }, get score() { return score; }, get wave() { return wave; }, get fps() { return fps; }, renderer };
+window.__game = { get bgm() { return { enabled: MUSIC_ON, muted: MUTED, running: !!bgm.timer, mode: bgm.mode, intensity: +bgm.intensity.toFixed(3), target: +bgm.target.toFixed(3), bossLevel: bgm.bossLevel, unlocked: !!(AC && AC.state === 'running'), ctxState: AC ? AC.state : 'none', heat: +bgm.heat.toFixed(2), nearest: Math.round(bgm.near), paused: paused, scheduled: bgm.scheduled, musicGain: bgm.ready ? +bgm.musG.gain.value.toFixed(3) : null, duck: bgm.ready ? +bgm.duck.gain.value.toFixed(3) : null, gains: { cruise: bgm.ready ? +bgm.stemG.cruise.gain.value.toFixed(3) : 1, battle: bgm.ready ? +bgm.stemG.battle.gain.value.toFixed(3) : 0, boss: bgm.ready ? +bgm.stemG.boss.gain.value.toFixed(3) : 0, apex: bgm.ready ? +bgm.apexG.gain.value.toFixed(3) : 0 } }; }, toggleMusic, get bossKills() { return bossKills; }, get overdrive() { return overdrive; }, get bestScore() { return bestScore; }, get badges() { return Object.assign({}, badges); }, get debrief() { return state === 'over' ? debriefInfo : null; }, get overReady() { return overReady(); }, retrySortie, killKaiju, setOverdrive, isApexWave, get kills() { return kills; }, get apex() { const k = kaijus.find(q => q.apex); return k ? { name: k.name, hp: k.hp, scale: k.G.scale.x } : null; }, get story() { return story ? { id: story.id, i: story.i, n: story.S.beats.length, done: story.done, who: story.who, clock: story.clock } : null; }, storyAdvance, storySkip, get storyOn() { return STORY_ON; }, toggleStory, get storySeen() { return storySeen; }, hurt: a => damageTank(a), _radio: id => radio(id), _portrait: (w, e) => portrait(w, e, 'pv' + w + e), get radioShown() { return document.getElementById('radio').classList.contains('show'); }, get cine() { return cine; }, cineSkip, get cineBlend() { return cineBlend; }, get waveState() { return waveState; }, debugWave(n) { if (story) endStory(true, true); if (cine) endCine(true); for (const k of kaijus) { scene.remove(k.G); if (k.bar) k.bar.remove(); if (k.parts.beam) { scene.remove(k.parts.beam); if (k.beamSnd) k.beamSnd.stop(); } } kaijus.length = 0; spawnQ.length = 0; for (const e of eShells) scene.remove(e.mesh); eShells.length = 0; wave = n - 1; waveState = 'clear'; interT = .01; }, get keys() { return keys; }, get mouseL() { return mouseL; }, get sam() { return sam; }, samDamage, launchSAM, camera, PITCH_MAX, missiles, samSpot, get samKills() { return samKills; }, get state() { return state; }, tank, kaijus, buildings, civs, startGame, spawnKaiju, damageTank, get paused() { return paused; }, get inputMode() { return inputMode; }, get camYaw() { return camYaw; }, version: VERSION, pad, ctl, touch: TCH, quality: QUALITY, isTouch: IS_TOUCH, get camPitch() { return camPitch; }, setAim(y, p) { camYaw = y; camPitch = p; }, get score() { return score; }, get wave() { return wave; }, get fps() { return fps; }, renderer };
 </script>
 </body>
 </html>

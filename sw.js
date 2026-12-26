@@ -1,6 +1,6 @@
-// Kaiju Tank service worker (v0.7): network-first with offline cache fallback.
+// Kaiju Tank service worker (v0.8): network-first with offline cache fallback.
 // Only registered on http(s) secure contexts (https or localhost); never on file://.
-const CACHE = 'kaiju-tank-v0.7';
+const CACHE = 'kaiju-tank-v0.8';
 const ASSETS = ['./', './index.html', './vendor/three.module.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-maskable.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => { }).then(() => self.skipWaiting()));
